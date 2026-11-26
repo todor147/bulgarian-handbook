@@ -264,6 +264,7 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function pick(a, n) { return shuffle(a).slice(0, n); }
 function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function norm(s) { return String(s).toLowerCase().replace(/[.,!?;:"“”„«»()…—–]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function ydkey() { const d = new Date(); return dkey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 12).getTime()); }
 function dkey(t) { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
 /* inline mini-markup: **bold**, [[Български|pron]], [[Български]] */
@@ -321,6 +322,28 @@ function applyIdMoves(st) {
   if (st && st.srs && typeof st.srs === 'object') Object.keys(ID_MOVES).forEach(o => { const n = ID_MOVES[o]; if (st.srs[o] && !st.srs[n]) st.srs[n] = st.srs[o]; });
   return st;
 }
+/* every saved, restored or imported state goes through this: known fields, right types, nothing else */
+function sanitizeState(o) {
+  const d = defaultState();
+  const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  const num = (x, def) => (typeof x === 'number' && isFinite(x)) ? x : def;
+  const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  o = obj(o);
+  const nm = obj(o.names); Object.keys(d.names).forEach(k => { if (typeof nm[k] === 'string') d.names[k] = nm[k].slice(0, 80); });
+  const st = obj(o.set); ['pron', 'qp', 'slow', 'approx'].forEach(k => { if (typeof st[k] === 'boolean') d.set[k] = st[k]; });
+  if (['auto', 'light', 'dark'].indexOf(st.theme) >= 0) d.set.theme = st.theme;
+  const ls = obj(o.lessons); Object.keys(ls).forEach(k => { const r = ls[k]; if (!r || typeof r !== 'object') return; const x = { done: r.done === true }; if (typeof r.at === 'number' && isFinite(r.at)) x.at = r.at; if (r.score === null || (typeof r.score === 'number' && isFinite(r.score))) x.score = r.score; d.lessons[k] = x; });
+  const sr = obj(o.srs); Object.keys(sr).forEach(k => { const e = sr[k]; if (!e || typeof e !== 'object') return; d.srs[k] = { b: Math.max(0, Math.min(5, Math.floor(num(e.b, 0)))), d: num(e.d, 0), n: num(e.n, 0), ok: num(e.ok, 0), bad: num(e.bad, 0), st: ['new', 'easy', 'prac', 'diff'].indexOf(e.st) >= 0 ? e.st : 'new', df: e.df ? 1 : 0, last: num(e.last, 0) }; });
+  const lt = obj(o.lt); Object.keys(lt).forEach(k => { const e = lt[k]; if (e && typeof e === 'object' && typeof e.pct === 'number' && isFinite(e.pct)) d.lt[k] = { pct: Math.max(0, Math.min(100, Math.round(e.pct))), t: num(e.t, 0), pass: e.pass === true }; });
+  const q = obj(o.quiz); d.quiz.n = num(q.n, 0); d.quiz.ok = num(q.ok, 0);
+  const by = obj(q.by); Object.keys(by).forEach(k => { const x = by[k]; if (x && typeof x === 'object') d.quiz.by[k] = { n: num(x.n, 0), ok: num(x.ok, 0) }; });
+  if (Array.isArray(q.hist)) d.quiz.hist = q.hist.filter(x => x && typeof x === 'object' && typeof x.pct === 'number' && isFinite(x.pct)).map(x => ({ t: num(x.t, 0), title: typeof x.title === 'string' ? x.title : '', pct: Math.max(0, Math.min(100, x.pct)), n: num(x.n, 0) })).slice(-30);
+  const dl = obj(o.daily); d.daily.n = Math.max(0, Math.floor(num(dl.n, 0))); const dd = obj(dl.done); Object.keys(dd).forEach(k => { if (isDay(k) && dd[k]) d.daily.done[k] = true; });
+  const a = obj(o.act); const days = obj(a.days); Object.keys(days).forEach(k => { if (isDay(k)) d.act.days[k] = num(days[k], 1); });
+  d.act.streak = Math.max(0, Math.floor(num(a.streak, 0))); d.act.best = Math.max(0, Math.floor(num(a.best, 0))); d.act.last = (typeof a.last === 'string' && isDay(a.last)) ? a.last : '';
+  d.xp = num(o.xp, 0); d.saved = num(o.saved, 0); d.bk = num(o.bk, 0); d.bkSnooze = num(o.bkSnooze, 0); d.tapOK = o.tapOK === true;
+  return applyIdMoves(d);
+}
 let idbReady = false;
 const IDB = {
   open(cb) {
@@ -345,18 +368,16 @@ function loadState() {
   try {
     localStorage.setItem('__bgtest', '1'); localStorage.removeItem('__bgtest'); storageOK = true;
     const raw = localStorage.getItem(SKEY);
-    if (raw) S = applyIdMoves(deepMerge(defaultState(), JSON.parse(raw)));
+    if (raw) S = sanitizeState(JSON.parse(raw));
   } catch (e) { storageOK = false; }
-  if (!storageOK) {
-    try { if (typeof window !== 'undefined' && String(window.name).indexOf('BGH:') === 0) S = applyIdMoves(deepMerge(defaultState(), JSON.parse(window.name.slice(4)))); } catch (e) { }
-  }
+  try { if (String(window.name).indexOf('BGH:') === 0) window.name = ''; } catch (e) { } /* old builds parked progress here; never read it */
 }
 function save() {
   S.saved = Date.now();
   let json; try { json = JSON.stringify(S); } catch (e) { return; }
   try { localStorage.setItem(SKEY, json); storageOK = true; } catch (e) { storageOK = false; }
   if (idbReady) IDB.put(json);
-  if (!storageOK) { try { if (typeof window !== 'undefined') window.name = 'BGH:' + json; } catch (e) { } }
+
 }
 /* second copy of the progress (IndexedDB): restores it if the first copy was wiped */
 function restoreFromIDB(done) {
@@ -366,7 +387,7 @@ function restoreFromIDB(done) {
     try {
       const o = JSON.parse(raw);
       if (o && o.v && (o.saved || 0) > (S.saved || 0)) {
-        S = applyIdMoves(deepMerge(defaultState(), o));
+        S = sanitizeState(o);
         try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { }
         done(true); return;
       }
@@ -378,8 +399,8 @@ function restoreFromIDB(done) {
 function fill(s) {
   if (s == null) return '';
   const n = S.names;
-  return String(s).replace(/\{mel\}/g, n.me).replace(/\{mep\}/g, n.meP).replace(/\{me\}/g, n.meC)
-    .replace(/\{bfl\}/g, n.bf).replace(/\{bfp\}/g, n.bfP).replace(/\{bf\}/g, n.bfC);
+  const m = { mel: n.me, mep: n.meP, me: n.meC, bfl: n.bf, bfp: n.bfP, bf: n.bfC };
+  return String(s).replace(/\{(mel|mep|me|bfl|bfp|bf)\}/g, (x, k) => m[k]);
 }
 
 /* ---------- curriculum registry ---------- */
@@ -531,12 +552,12 @@ function addXP(n) { S.xp += n; }
 function activity() {
   const t = dkey(), a = S.act;
   if (a.last === t) { a.days[t] = (a.days[t] || 0) + 1; return; }
-  const y = dkey(Date.now() - DAY);
+  const y = ydkey();
   a.streak = (a.last === y) ? a.streak + 1 : 1;
   a.best = Math.max(a.best, a.streak); a.last = t; a.days[t] = 1;
 }
 function curStreak() {
-  const t = dkey(), y = dkey(Date.now() - DAY);
+  const t = dkey(), y = ydkey();
   return (S.act.last === t || S.act.last === y) ? S.act.streak : 0;
 }
 
@@ -547,7 +568,7 @@ function modProgress(mod) { const ls = lessonsOf(mod); const d = ls.filter(l => 
 function nextLesson() { return LESSONS.filter(l => !lessonDone(l.id))[0] || null; }
 function completeLesson(id, score) {
   const l = LBY[id]; if (!l) return false;
-  const first = !lessonDone(id);
+  const first = !(S.lessons[id] && S.lessons[id].at);
   S.lessons[id] = { done: true, at: Date.now(), score: score == null ? ((S.lessons[id] || {}).score || null) : score };
   if (first) { addToSrs(l.items); addXP(15); activity(); }
   save(); return first;
@@ -611,13 +632,13 @@ function mutatePron(pr) {
 }
 function qPron(it) {
   if (!it.pr) return null;
-  let ds = mutatePron(it.pr); ds = shuffle(ds).slice(0, 3);
+  const pr0 = fill(it.pr); let ds = mutatePron(pr0); ds = shuffle(ds).slice(0, 3);
   if (ds.length < 3) {
-    const n = it.pr.split(/[ \-]+/).length;
-    shuffle(ALL.filter(x => x.pr && x.pr !== it.pr && /[a-z]/i.test(x.pr) && x.pr.split(/[ \-]+/).length === n && ds.indexOf(x.pr) < 0)).slice(0, 3 - ds.length).forEach(x => ds.push(x.pr));
+    const n = pr0.split(/[ \-]+/).length;
+    shuffle(ALL.filter(x => x.pr && x.pr !== pr0 && !/[{}]/.test(x.pr) && /[a-z]/i.test(x.pr) && x.pr.split(/[ \-]+/).length === n && ds.indexOf(x.pr) < 0)).slice(0, 3 - ds.length).forEach(x => ds.push(x.pr));
   }
   if (ds.length < 2) return null;
-  const o = shuffle([{ t: it.pr, ok: true }].concat(ds.map(d => ({ t: d, ok: false }))));
+  const o = shuffle([{ t: pr0, ok: true }].concat(ds.map(d => ({ t: d, ok: false }))));
   return { kind: 'pron', cat: 'pron', item: it.id, label: 'How is this pronounced?', bigBg: it.bg, say: it.bg, opts: o.map(x => ({ t: x.t, pr: true, ok: x.ok })), reveal: revealOf(it), explain: 'CAPITALS mark the stressed syllable.' };
 }
 function qListen(it) {
@@ -739,12 +760,16 @@ function exportCode() {
 function importCode(code) {
   code = String(code || '').trim();
   let j;
-  if (code.charAt(0) === '{') j = code;
-  else if (code.indexOf('BGH1:') === 0) j = decodeURIComponent(escape(atob(code.slice(5).replace(/\s+/g, ''))));
-  else throw new Error('That does not look like a backup.');
-  const o = JSON.parse(j);
-  if (!o || typeof o !== 'object' || !o.v) throw new Error('Backup code is damaged.');
-  S = applyIdMoves(deepMerge(defaultState(), o)); save(); return true;
+  let o;
+  try {
+    if (code.charAt(0) === '{') j = code;
+    else if (code.indexOf('BGH1:') === 0) j = decodeURIComponent(escape(atob(code.slice(5).replace(/\s+/g, ''))));
+    else throw 0;
+    o = JSON.parse(j);
+  } catch (e) { throw new Error('That does not look like a backup.'); }
+  if (!o || typeof o !== 'object' || Array.isArray(o) || !o.v) throw new Error('Backup code is damaged.');
+  if (o.v > 1) throw new Error('This backup comes from a newer version of the app. Reload the page and try again.');
+  S = sanitizeState(o); save(); return true;
 }
 
 ;
@@ -5816,6 +5841,7 @@ const lvChip = l => '<span class="chip lv">' + esc(l) + '</span>';
 let toastT;
 function toast(m, href) { const t = $('#toast'); t.textContent = m; t.dataset.h = href || ''; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3800); }
 function sayText(text, btn) {
+  ui.playing = false;
   TTS.say(text, st => {
     if (btn) { if (st === 'start') btn.classList.add('playing'); if (st === 'end') btn.classList.remove('playing'); }
     if (st === 'novoice') { ui.vs = 'novoice'; renderSheet(); }
@@ -5897,7 +5923,7 @@ function viewHome() {
   if (!storageOK) h += '<div class="banner">⚠️ This view can’t keep progress between visits (private mode or a restricted viewer). Open the app in Safari or Chrome, or save a backup file from <a href="#/progress">Progress</a> so you can pick up where you left off.</div>';
   if (needBackup()) h += '<div class="banner save">💾 <span>Save a backup of your progress. It takes five seconds and protects your hard work.</span><button class="btn sm primary" data-a="bkfile">Save backup</button><button class="btn sm ghost" data-a="bksnooze">Later</button></div>';
   h += '<div class="hero"><div class="band"></div><div class="hi">' + bgS('Добре дошла!') + sayB('Добре дошла', 'lg') + '</div><div class="hp prw">dob-RE dosh-LA</div>' +
-    '<p class="mut" style="margin-top:6px">Welcome, ' + esc(nm.me) + '. A little Bulgarian each day goes a long way.</p>' +
+    '<p class="mut" style="margin-top:6px">' + (nm.me ? 'Welcome, ' + esc(nm.me) + '. ' : 'Welcome! ') + 'A little Bulgarian each day goes a long way.</p>' +
     '<div class="stats"><div class="stat"><b>' + (st ? '🔥 ' + st : '—') + '</b><span>day streak</span></div><div class="stat"><b>' + S.xp + '</b><span>XP</span></div><div class="stat"><b>' + words + '</b><span>words learned</span></div></div></div>';
   h += '<div class="card"><h2>Today’s challenge</h2><p class="mut" style="margin-top:0">Day ' + dn + ' · about 10–15 minutes: 5 words, 2 expressions, a tip, an exercise and a quick revision.</p>' +
     '<div class="btns"><button class="btn primary" data-a="startDaily">' + (doneToday ? 'Do a bonus challenge' : 'Start day ' + dn) + '</button></div>' + (doneToday ? '<p class="small mut">✅ You’ve already finished today’s challenge. Great job!</p>' : '') + '</div>';
@@ -5982,7 +6008,7 @@ function startSess(qs, o) { ui.sess = Object.assign({ qs: qs, i: 0, sel: null, s
 function qHtml(s) {
   const q = s.qs[s.i], ans = s.sel != null, showP = S.set.qp;
   let h = '<div class="qlabel">' + esc(q.label) + (q.review ? '<span class="chip rev">↺ review</span>' : '') + '</div>';
-  if (q.listen) h += '<div style="margin:6px 0 16px"><button class="say xl" data-a="say" data-t="' + esc(encodeURIComponent(q.say)) + '"><span aria-hidden="true">🔊</span> Play</button> <button class="say xl" data-a="sayslow" data-t="' + esc(encodeURIComponent(q.say)) + '" title="Slow" aria-label="Play slowly">🐢</button></div>';
+  if (q.listen) h += '<div style="margin:6px 0 16px"><button class="say xl" data-a="say" data-t="' + esc(encodeURIComponent(fill(q.say))) + '"><span aria-hidden="true">🔊</span> Play</button> <button class="say xl" data-a="sayslow" data-t="' + esc(encodeURIComponent(fill(q.say))) + '" title="Slow" aria-label="Play slowly">🐢</button></div>';
   if (q.big) h += '<div class="qbig">' + esc(fill(q.big)) + '</div>' + (q.sub ? '<div class="qhint">' + esc(q.sub) + '</div>' : '');
   if (q.bigBg) h += '<div class="bgbig">' + bgS(q.bigBg) + (q.say ? sayB(q.say, 'lg') : '') + '</div>' + (q.bigP && showP ? '<div class="qpr">' + prT(q.bigP) + '</div>' : '');
   if (q.sentence) h += '<div class="qhint">' + esc(fill(q.hint)) + '</div><div class="qsent bg" lang="bg">' + esc(fill(q.sentence)).replace('___', '<span class="blank">' + (ans ? esc(q.ans) : '&nbsp;&nbsp;&nbsp;<span class="sr-only" lang="en">blank</span>') + '</span>') + '</div>';
@@ -6104,8 +6130,9 @@ function viewDaily() {
   if (d.step === 1) return head + '<div class="card rowsx"><h2>5 new words</h2><p class="mut small" style="margin-top:0">Say each one out loud after you hear it.</p>' + p.words.map(itemRow).join('') + '<div class="btns"><button class="btn primary block" data-a="dnext">Continue</button></div></div>';
   if (d.step === 2) return head + '<div class="card rowsx"><h2>2 useful expressions</h2>' + p.ex.map(itemRow).join('') + '<div class="btns"><button class="btn primary block" data-a="dnext">Continue</button></div></div>';
   if (d.step === 3) return head + '<div class="card"><h2>💡 ' + esc(p.tip ? p.tip.t : 'Tip') + '</h2><p>' + md(p.tip ? p.tip.b : 'Keep going!') + '</p><div class="btns"><button class="btn primary block" data-a="dnext">Continue</button></div></div>';
-  if (d.step === 4) return head + '<h2 class="h3" style="margin-top:0">Short exercise</h2>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : '');
-  if (d.step === 5) return head + '<h2 class="h3" style="margin-top:0">Revision question</h2>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : '');
+  const resume = '<div class="btns"><button class="btn primary block" data-a="dresume">Continue the exercise</button></div>';
+  if (d.step === 4) return head + '<h2 class="h3" style="margin-top:0">Short exercise</h2>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : resume);
+  if (d.step === 5) return head + '<h2 class="h3" style="margin-top:0">Revision question</h2>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : resume);
   return head + '<div class="card center"><div class="celebrate">🌟</div><h2>Day ' + p.n + ' complete!</h2><p class="mut">+30 XP · ' + (curStreak() ? '🔥 ' + curStreak() + '-day streak' : 'Come back tomorrow to start a streak') + '</p><p>Today’s 7 items are now in your revision list.</p><div class="btns" style="justify-content:center"><a class="btn primary" href="#/" data-a="dend">Home</a><button class="btn" data-a="dbegin">Bonus day ' + (p.n + 1) + '</button></div></div>';
 }
 
@@ -6228,7 +6255,7 @@ function voiceSheetHtml() {
     '<div class="btns">' + (un ? '' : '<a class="btn primary" href="#/guide/voice" data-a="vsClose2">Show me how</a>') + (!un && can ? '<button class="btn" data-a="vsApprox">Use approximate voice for now</button>' : '') + '<button class="btn ghost" data-a="vsClose2">Not now</button></div></div></div>';
 }
 function scrollTop() { try { window.scrollTo(0, 0); } catch (e) { } }
-function autoplay() { const s = ui.sess; if (s && !s.done) { const q = s.qs[s.i]; if (q && q.autoplay && TTS.has()) sayText(q.say); } }
+function autoplay() { const s = ui.sess; if (s && !s.done) { const q = s.qs[s.i]; if (q && q.autoplay && TTS.has()) sayText(fill(q.say)); } }
 const ACT = {
   say(el) { sayText(decodeURIComponent(el.dataset.t), el); },
   sayslow(el) { const o = S.set.slow; S.set.slow = true; sayText(decodeURIComponent(el.dataset.t), el); S.set.slow = o; },
@@ -6347,6 +6374,7 @@ const ACT = {
   },
   dquit() { askConfirm('Leave today’s challenge? Your progress so far is saved.', 'Leave', () => { ui.daily = null; ui.sess = null; go('#/'); }); },
   dend() { ui.daily = null; },
+  dresume() { const d = ui.daily; if (!d) return; d.step = 3; ACT.dnext(); },
   /* backup & misc */
   bkshow() { const t = $('#bk'); t.value = exportCode(); t.select(); },
   bkcopy() {
@@ -6450,6 +6478,8 @@ function render() {
 }
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
+  ui.sheet = ui.vs = ui.cf = null;
+  if (ui.playing) { ui.playing = false; try { speechSynthesis.cancel(); } catch (e) { } }
   const prev = ui.route.v; ui.route = { v: p[0] || 'home', a: p[1], b: p[2] };
   if (ui.route.v === 'guide' && p[1] === 'voice') ui.route.a = 'voice';
   if (prev !== ui.route.v) { if (ui.sess && ui.sess.route === 'quiz' && ui.sess.done) ui.sess = null; if (ui.fc && ui.fc.done) ui.fc = null; if (ui.bld && ui.bld.done) ui.bld = null; if (ui.daily && ui.daily.step >= 6 && ui.route.v !== 'daily') ui.daily = null; }
@@ -6495,9 +6525,13 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 restoreFromIDB(r => { if (r) { applyTheme(); render(); toast('Welcome back. Your progress was restored ✓'); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 window.addEventListener('pagehide', save);
+window.addEventListener('storage', e => {
+  if (e.key !== SKEY || !e.newValue) return;
+  try { const o = JSON.parse(e.newValue); if ((o.saved || 0) >= (S.saved || 0)) { S = sanitizeState(o); applyTheme(); render(); } } catch (x) { }
+});
 /* If nothing registers a tap (typical of a WhatsApp / Mail / Files preview), explain what to do. */
 (function () {
-  if (S.tapOK) return;
+  if (S.tapOK || location.protocol !== 'file:') return;
   if (!(navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) return;
   let hit = false;
   const ok = () => { if (hit) return; hit = true; S.tapOK = true; save(); const r = document.getElementById('tapfix'); if (r && r.parentNode) r.parentNode.removeChild(r); };
