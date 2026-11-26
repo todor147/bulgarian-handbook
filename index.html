@@ -216,6 +216,27 @@ ol{padding-left:1.2rem}ol li{margin:.4rem 0}
 
 .tapfix{position:fixed;top:0;left:0;right:0;z-index:90;background:#FFE9A8;color:#3A2E00;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;font-size:.95rem;line-height:1.4;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 
+
+/* ---- a11y additions (bg-a11y.md) ---- */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+:root{--gold-t:#8E6110;--rose-t:#B9335B;--sky-t:#2E6CA2;--slate-t:#556C70;--faint:#7D989D;--on-acc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--gold-t:var(--gold);--rose-t:var(--rose);--sky-t:var(--sky);--slate-t:var(--slate);--faint:#5B726B;--on-acc:#111816}}
+:root[data-theme=dark]{--gold-t:var(--gold);--rose-t:var(--rose);--sky-t:var(--sky);--slate-t:var(--slate);--faint:#5B726B;--on-acc:#111816}
+.chip.inf,.chip.rev{color:var(--gold-t)}.chip.col,.chip.fem{color:var(--rose-t)}.chip.lv,.chip.for{color:var(--sky-t)}
+.dl.B .bub .who,.dl.B .bub .tapr,.fc-b .mut{color:var(--slate-t)}
+.btn.primary,.btn.rose,.chip.done,.lrow.done .no,#tabs a b{color:var(--on-acc)}
+.flagb{color:var(--faint)}
+p a,li a,.banner a{text-decoration:underline;text-underline-offset:.15em}
+html{font-size:106.25%}
+@media (max-width:359px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:899px){html{scroll-padding-bottom:calc(84px + var(--safe-b))}}
+#view h1:focus,.fb:focus,.qlabel:focus,.fc-b:focus,.bub:focus,.qhint:focus{outline:none}
+button.tapr,button.tapn{border:0;background:none;padding:0;margin:0;font-family:inherit;cursor:pointer;text-align:left}
+button.tapr{display:block}
+h2.h3{font-size:1.05rem;margin-top:1.1rem}
+.tbl thead td{background:var(--pine-m);padding:8px 10px}
+summary::after{content:"＋"/""}details[open]>summary::after{content:"－"/""}
+@media (forced-colors:active){#tabs a.on,.seg button.on{outline:2px solid CanvasText;outline-offset:-2px}.opt.ok{border-width:4px}.opt.bad{border-style:dashed}}
 </style>
 </head>
 <body>
@@ -253,13 +274,13 @@ function md(s) {
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="bgw" lang="bg">$1</span>');
 }
 const P = t => '<p>' + md(t) + '</p>';
-const TIP = t => '<div class="box tip"><span class="bi">💡</span><div>' + md(t) + '</div></div>';
-const WARN = t => '<div class="box warn"><span class="bi">⚠️</span><div>' + md(t) + '</div></div>';
-const NOTE = (t, ic) => '<div class="box note"><span class="bi">' + (ic || '🇧🇬') + '</span><div>' + md(t) + '</div></div>';
+const TIP = t => '<div class="box tip"><span class="bi" aria-hidden="true">💡</span><div>' + md(t) + '</div></div>';
+const WARN = t => '<div class="box warn"><span class="bi" aria-hidden="true">⚠️</span><div>' + md(t) + '</div></div>';
+const NOTE = (t, ic) => '<div class="box note"><span class="bi" aria-hidden="true">' + (ic || '🇧🇬') + '</span><div>' + md(t) + '</div></div>';
 const UL = a => '<ul>' + a.map(x => '<li>' + md(x) + '</li>').join('') + '</ul>';
-const H = t => '<h3>' + md(t) + '</h3>';
+const H = t => '<h2 class="h3">' + md(t) + '</h2>';
 const PASSAGE = (bg, en) => '<div class="passage"><p class="bgp" lang="bg">' + esc(bg) + '</p><div class="btns" style="margin-top:0"><button class="btn sm" data-a="say" data-t="' + esc(encodeURIComponent(bg)) + '">🔊 Listen</button></div><details><summary>Show the English</summary><p>' + esc(en) + '</p></details></div>';
-const TBL = (head, rows, cls) => '<div class="tblw"><table class="tbl ' + (cls || '') + '"><thead><tr>' + head.map(h => '<th>' + md(h) + '</th>').join('') + '</tr></thead><tbody>' +
+const TBL = (head, rows, cls) => '<div class="tblw"><table class="tbl ' + (cls || '') + '"><thead><tr>' + head.map(h => String(h).trim() ? '<th>' + md(h) + '</th>' : '<td></td>').join('') + '</tr></thead><tbody>' +
   rows.map(r => '<tr>' + r.map(c => '<td>' + md(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 
 /* ---------- state ---------- */
@@ -5756,13 +5777,35 @@ const CATS = { vocab: 'Vocabulary', pron: 'Pronunciation', listen: 'Listening', 
 const bgS = (t, c) => '<span class="bg ' + (c || '') + '" lang="bg">' + esc(fill(t)) + '</span>';
 const sayB = (t, c) => '<button class="say ' + (c || '') + '" data-a="say" data-t="' + esc(encodeURIComponent(fill(t))) + '" aria-label="Play pronunciation">🔊</button>';
 const prT = t => esc(fill(t));
+
+/* a11y: mark every Cyrillic run that is not already inside a lang="bg" element (applied at the innerHTML sinks) */
+const BG_RUN = /[„“«‘(\[\-\u2010\u2011]*[\u0400-\u04FF][\u0400-\u04FF\u0300-\u036F]*(?:[\s\/\-\u2010\u2011]+[\u0400-\u04FF][\u0400-\u04FF\u0300-\u036F]*)*[”»’)\].,!?…:;]*/g;
+const VOID_EL = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+function bgMark(html) {
+  html = String(html);
+  if (!/[\u0400-\u04FF]/.test(html)) return html;
+  const st = [];
+  return html.split(/(<[^>]+>)/).map((seg, i) => {
+    if (i % 2) {
+      const m = /^<(\/)?([a-zA-Z][\w-]*)([^>]*?)(\/)?>$/.exec(seg); if (!m) return seg;
+      const tag = m[2].toLowerCase();
+      if (m[1]) { for (let j = st.length - 1; j >= 0; j--) if (st[j].tag === tag) { st.length = j; break; } return seg; }
+      if (m[4] || VOID_EL.test(tag)) return seg;
+      const top = st[st.length - 1], lm = /\slang="([^"]*)"/.exec(m[3]);
+      st.push({ tag: tag, bg: lm ? /^bg\b/i.test(lm[1]) : !!(top && top.bg), raw: /^(option|textarea|script|style|title)$/.test(tag) || !!(top && top.raw) });
+      return seg;
+    }
+    const top = st[st.length - 1];
+    return top && (top.bg || top.raw) ? seg : seg.replace(BG_RUN, '<span lang="bg">$&</span>');
+  }).join('');
+}
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 function chipsOf(it) { return it.tags.filter(t => TAGS[t]).map(t => '<span class="chip ' + t + '">' + TAGS[t] + '</span>').join(''); }
 function itemRow(it) {
   const e = S.srs[it.id], on = e && e.df;
   return '<div class="row"><div class="r-bg">' + bgS(it.bg) + sayB(it.bg) + '</div>' + (S.set.pron && it.pr ? '<div class="r-pr">' + prT(it.pr) + '</div>' : '') +
     '<div class="r-en">' + esc(fill(it.en)) + chipsOf(it) + '</div>' + (it.note ? '<div class="r-note">' + md(fill(it.note)) + '</div>' : '') +
-    '<button class="flagb' + (on ? ' on' : '') + '" data-a="flag" data-id="' + it.id + '" aria-label="Mark as difficult" title="Mark as difficult">⚑</button></div>';
+    '<button class="flagb' + (on ? ' on' : '') + '" data-a="flag" data-id="' + it.id + '" aria-pressed="' + !!on + '" aria-label="Mark as difficult" title="Mark as difficult">⚑</button></div>';
 }
 function ring(p, sz) {
   sz = sz || 48; const r = 20, c = 2 * Math.PI * r;
@@ -5782,6 +5825,26 @@ function sayText(text, btn) {
 function lettersOf(s) { if (!s) return []; if (s === 'ALL') return LETTERS.slice(); return s.split(/\s+/).map(u => LETTERS.filter(L => L.u === u)[0]).filter(Boolean); }
 function letterTiles(list) { return '<div class="lgrid">' + list.map(L => '<button class="ltile" data-a="letter" data-u="' + L.u + '"><b class="bg" lang="bg">' + L.u + ' ' + L.l + '</b><span>' + esc(L.snd) + '</span></button>').join('') + '</div>'; }
 
+
+/* a11y: keep keyboard focus where the user is when a view re-renders */
+function focusKey(el) {
+  if (!el || !el.tagName || el === document.body) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  const d = el.dataset || {}; let s = '';
+  ['a', 'ch', 'i', 'k', 'id', 'l', 's', 'g', 'lv', 'u'].forEach(k => { if (d[k] != null) s += '[data-' + k + '="' + CSS.escape(d[k]) + '"]'; });
+  return s || null;
+}
+const FOCUS_AFTER = { ans: '.fb', bcheck: '.fb', next: '.qlabel', bnext: '.qlabel', rate: '#fc .tapn', fcSkip: '#fc .tapn', fcShuffle: '#fc .tapn', startfc: '#fc .tapn', retry: '.qlabel', bpick: '.bank .tok:not([disabled]), [data-a="bcheck"]', bun: '.abox .tok, .bank .tok:not([disabled])', breset: '.bank .tok', bhint: '.qhint' };
+function focusEl(t) { if (!t) return false; if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName) && t.tabIndex < 0) t.tabIndex = -1; t.focus(); return document.activeElement === t; }
+function restoreFocus(act, key) {
+  const ae = document.activeElement;
+  if (ae && ae !== document.body && document.contains(ae)) return;
+  const sel = FOCUS_AFTER[act];
+  if (sel && focusEl($(sel))) return;
+  const k = key && $(key); if (k && !k.disabled && focusEl(k)) return;
+  focusEl($('#view h1') || $('#view .qlabel'));
+}
+let sheetOpener = null, booted = false;
 /* ---------- topic helpers ---------- */
 function topicOptions(sel, o) {
   o = o || {};
@@ -5830,7 +5893,7 @@ function viewHome() {
   const dn = S.daily.n + 1, doneToday = !!S.daily.done[dkey()];
   const words = Object.keys(S.srs).length;
   const lvNow = LV_ORDER.filter(id => levelProgress(id).pct < 100)[0] || 'C2';
-  let h = '';
+  let h = '<h1 class="sr-only">Bulgarian Handbook: home</h1>';
   if (!storageOK) h += '<div class="banner">⚠️ This view can’t keep progress between visits (private mode or a restricted viewer). Open the app in Safari or Chrome, or save a backup file from <a href="#/progress">Progress</a> so you can pick up where you left off.</div>';
   if (needBackup()) h += '<div class="banner save">💾 <span>Save a backup of your progress. It takes five seconds and protects your hard work.</span><button class="btn sm primary" data-a="bkfile">Save backup</button><button class="btn sm ghost" data-a="bksnooze">Later</button></div>';
   h += '<div class="hero"><div class="band"></div><div class="hi">' + bgS('Добре дошла!') + sayB('Добре дошла', 'lg') + '</div><div class="hp prw">dob-RE dosh-LA</div>' +
@@ -5841,8 +5904,8 @@ function viewHome() {
   h += '<div class="card"><h2>Revision</h2>' + (due ? '<p class="mut" style="margin-top:0"><b>' + due + '</b> word' + (due > 1 ? 's are' : ' is') + ' ready to review.</p><div class="btns"><button class="btn rose" data-a="revfc">Review ' + Math.min(due, 15) + ' now</button></div>' : '<p class="mut" style="margin-top:0">Nothing is due right now, nice work. Want a little extra practice?</p><div class="btns"><button class="btn" data-a="revfc">Quick warm-up</button></div>') + '</div>';
   if (nl) h += '<a class="card tap" href="#/lesson/' + nl.id + '"><span class="chip lv" style="margin:0">' + esc(nl.level) + '</span> <span class="mut small">Continue the course</span><h2 style="margin:6px 0 2px">' + nl.ic + ' ' + esc(nl.title) + '</h2><span class="mut small">Module ' + nl.mod + ' · lesson ' + nl.no + ' · ' + nl.min + ' min</span></a>';
   else h += '<div class="card"><h2>🎉 Course complete!</h2><p class="mut">You’ve finished every lesson. Keep going with daily revision and real conversations.</p></div>';
-  h += '<div class="grid3"><a class="tile" href="#/alphabet"><i>🔤</i><b>Alphabet</b><span>30 letters</span></a><a class="tile" href="#/flash"><i>🗂️</i><b>Flashcards</b><span>by topic</span></a><a class="tile" href="#/quiz"><i>❓</i><b>Quizzes</b><span>test yourself</span></a>' +
-    '<a class="tile" href="#/build"><i>🧱</i><b>Build sentences</b><span>word order</span></a><a class="tile" href="#/words"><i>📖</i><b>Phrasebook</b><span>search words</span></a><a class="tile" href="#/guide"><i>🧭</i><b>Guide</b><span>help & setup</span></a></div>';
+  h += '<div class="grid3"><a class="tile" href="#/alphabet"><i aria-hidden="true">🔤</i><b>Alphabet</b><span>30 letters</span></a><a class="tile" href="#/flash"><i aria-hidden="true">🗂️</i><b>Flashcards</b><span>by topic</span></a><a class="tile" href="#/quiz"><i aria-hidden="true">❓</i><b>Quizzes</b><span>test yourself</span></a>' +
+    '<a class="tile" href="#/build"><i aria-hidden="true">🧱</i><b>Build sentences</b><span>word order</span></a><a class="tile" href="#/words"><i aria-hidden="true">📖</i><b>Phrasebook</b><span>search words</span></a><a class="tile" href="#/guide"><i aria-hidden="true">🧭</i><b>Guide</b><span>help & setup</span></a></div>';
   h += '<div class="card"><h2>Your path</h2>' + LEVELS.map(l => { const p = levelProgress(l.id); return '<div class="lvl"><div style="flex:1"><b>' + esc(l.name) + (l.id === lvNow ? ' <span class="chip">now</span>' : '') + '</b>' + bar(p.pct) + '<div class="small mut">' + l.can.join(' · ') + '</div></div><div class="small mut">' + p.pct + '%</div></div>'; }).join('') +
     '<p class="small mut" style="margin-top:10px">Honest note: finishing lessons doesn’t make anyone fluent. This course builds a solid base for real conversations. Speaking with real people is what turns it into fluency.</p></div>';
   return h;
@@ -5867,11 +5930,11 @@ function viewModule(id) {
 
 function dialogueHtml(l) {
   const d = l.dlg, sup = ui.dsup[l.id] || l.sup || 'full';
-  const seg = '<div class="seg" role="group" aria-label="Help level">' + [['full', 'Full help'], ['light', 'Less help'], ['min', 'Minimal']].map(x => '<button data-a="dsup" data-l="' + l.id + '" data-s="' + x[0] + '" class="' + (sup === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+  const seg = '<div class="seg" role="group" aria-label="Help level">' + [['full', 'Full help'], ['light', 'Less help'], ['min', 'Minimal']].map(x => '<button data-a="dsup" data-l="' + l.id + '" data-s="' + x[0] + '" class="' + (sup === x[0] ? 'on' : '') + '" aria-pressed="' + (sup === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
   const lines = d.lines.map((ln, i) => {
     const k = l.id + ':' + i, rv = ui.reveal[k];
     const showP = sup === 'full' || sup === 'light' || rv, showE = sup === 'full' || rv;
-    const hidden = (!showP || !showE) && !rv ? '<div class="tapr">tap the bubble to reveal' + (!showE ? ' the English' : '') + '</div>' : '';
+    const hidden = (!showP || !showE) && !rv ? '<button type="button" class="tapr" data-a="rev" data-k="' + k + '">tap the bubble to reveal' + (!showE ? ' the English' : '') + '</button>' : '';
     return '<div class="dl ' + ln.s + '"><div class="bub tap" data-a="rev" data-k="' + k + '"><div class="who">' + esc(d.cast[ln.s] || ln.s) + '</div><div class="l1">' + bgS(ln.bg) + sayB(ln.bg) + '</div>' +
       (showP && S.set.pron ? '<div class="pr2">' + prT(ln.pr) + '</div>' : '') + (showE ? '<div>' + esc(fill(ln.en)) + '</div>' : '') + hidden + '</div></div>';
   }).join('');
@@ -5883,7 +5946,7 @@ function dialogueHtml(l) {
 function viewLesson(id) {
   const l = LBY[id]; if (!l) return viewCourse();
   const idx = LESSONS.indexOf(l), prev = LESSONS[idx - 1], next = LESSONS[idx + 1], done = lessonDone(l.id), m = MODS.filter(x => x.id === l.mod)[0];
-  let h = '<a class="crumb" href="#/module/' + l.mod + '">‹ ' + esc(m.t) + '</a><h1>' + l.ic + ' ' + esc(l.title) + '</h1><div>' + lvChip(l.level) + '<span class="chip" style="background:var(--paper);color:var(--slate)">' + l.min + ' min</span>' + (done ? '<span class="chip done">Completed</span>' : '') + '</div>';
+  let h = '<a class="crumb" href="#/module/' + l.mod + '">‹ ' + esc(m.t) + '</a><h1><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.title) + '</h1><div>' + lvChip(l.level) + '<span class="chip" style="background:var(--paper);color:var(--slate)">' + l.min + ' min</span>' + (done ? '<span class="chip done">Completed</span>' : '') + '</div>';
   h += '<div class="card">' + (l.intro || '') + '</div>';
   if (l.letters === 'ALL') h += '<div class="card"><h2>The 30 letters</h2><p class="mut small" style="margin-top:0">Tap a letter to hear an example word and see its tip.</p>' + letterTiles(LETTERS) + '<div class="btns"><a class="btn" href="#/alphabet">Open the full alphabet page</a></div></div>';
   else if (l.letters) h += '<div class="card"><h2>Today’s letters</h2><p class="mut small" style="margin-top:0">Tap each letter, then say it out loud.</p>' + letterTiles(lettersOf(l.letters)) + '</div>';
@@ -5897,21 +5960,21 @@ function viewLesson(id) {
 
 function viewAlphabet() {
   const g = { 1: 'Friendly letters', 2: 'Look-alikes with different sounds', 3: 'New shapes, familiar sounds', 4: 'New sounds', 5: 'Tricky vowels and the soft sign' };
-  let h = '<a class="crumb" href="#/module/1">‹ Module 1</a><h1>🔤 The Bulgarian alphabet</h1><p class="mut">All 30 letters. Tap one to hear a word and see a tip.</p>';
-  [1, 2, 3, 4, 5].forEach(n => { h += '<h3>' + g[n] + '</h3>' + letterTiles(LETTERS.filter(L => L.grp === String(n))); });
+  let h = '<a class="crumb" href="#/module/1">‹ Module 1</a><h1><span aria-hidden="true">🔤</span> The Bulgarian alphabet</h1><p class="mut">All 30 letters. Tap one to hear a word and see a tip.</p>';
+  [1, 2, 3, 4, 5].forEach(n => { h += '<h2 class="h3">' + g[n] + '</h2>' + letterTiles(LETTERS.filter(L => L.grp === String(n))); });
   h += '<div class="card"><h2>Train it</h2><div class="btns"><button class="btn primary" data-a="startAlpha">Quiz the letters</button><button class="btn" data-a="alphaFc">Letter flashcards</button><button class="btn" data-a="startPairs">Listen: which word?</button></div></div>';
   return h;
 }
 
 function viewPractice() {
   return '<h1>Practice</h1><p class="mut">Pick a way to train. Everything you answer feeds your revision list.</p><div class="grid2">' +
-    '<a class="tile" href="#/flash"><i>🗂️</i><b>Flashcards</b><span>Reveal, then mark Easy, Needs practice or Difficult</span></a>' +
-    '<a class="tile" href="#/quiz"><i>❓</i><b>Quizzes</b><span>Translate, pronounce, fill gaps, grammar</span></a>' +
-    '<a class="tile" href="#/build"><i>🧱</i><b>Sentence builder</b><span>Arrange words into a sentence</span></a>' +
-    '<button class="tile" data-a="startPairs"><i>🎧</i><b>Listen: which word?</b><span>Train your ear on tricky sounds</span></button>' +
-    '<button class="tile" data-a="startAlpha"><i>🔤</i><b>Alphabet drill</b><span>Letters and sounds</span></button>' +
-    '<button class="tile" data-a="diffcards"><i>⚑</i><b>Difficult words</b><span>' + difficultIds().length + ' flagged</span></button>' +
-    '<a class="tile" href="#/words"><i>📖</i><b>Phrasebook</b><span>Search every word and phrase</span></a><a class="tile" href="#/daily"><i>📆</i><b>Daily challenge</b><span>10–15 minutes</span></a></div>';
+    '<a class="tile" href="#/flash"><i aria-hidden="true">🗂️</i><b>Flashcards</b><span>Reveal, then mark Easy, Needs practice or Difficult</span></a>' +
+    '<a class="tile" href="#/quiz"><i aria-hidden="true">❓</i><b>Quizzes</b><span>Translate, pronounce, fill gaps, grammar</span></a>' +
+    '<a class="tile" href="#/build"><i aria-hidden="true">🧱</i><b>Sentence builder</b><span>Arrange words into a sentence</span></a>' +
+    '<button class="tile" data-a="startPairs"><i aria-hidden="true">🎧</i><b>Listen: which word?</b><span>Train your ear on tricky sounds</span></button>' +
+    '<button class="tile" data-a="startAlpha"><i aria-hidden="true">🔤</i><b>Alphabet drill</b><span>Letters and sounds</span></button>' +
+    '<button class="tile" data-a="diffcards"><i aria-hidden="true">⚑</i><b>Difficult words</b><span>' + difficultIds().length + ' flagged</span></button>' +
+    '<a class="tile" href="#/words"><i aria-hidden="true">📖</i><b>Phrasebook</b><span>Search every word and phrase</span></a><a class="tile" href="#/daily"><i aria-hidden="true">📆</i><b>Daily challenge</b><span>10–15 minutes</span></a></div>';
 }
 
 /* ---------- quiz/session rendering ---------- */
@@ -5919,17 +5982,17 @@ function startSess(qs, o) { ui.sess = Object.assign({ qs: qs, i: 0, sel: null, s
 function qHtml(s) {
   const q = s.qs[s.i], ans = s.sel != null, showP = S.set.qp;
   let h = '<div class="qlabel">' + esc(q.label) + (q.review ? '<span class="chip rev">↺ review</span>' : '') + '</div>';
-  if (q.listen) h += '<div style="margin:6px 0 16px"><button class="say xl" data-a="say" data-t="' + esc(encodeURIComponent(q.say)) + '">🔊 Play</button> <button class="say xl" data-a="sayslow" data-t="' + esc(encodeURIComponent(q.say)) + '" title="Slow">🐢</button></div>';
+  if (q.listen) h += '<div style="margin:6px 0 16px"><button class="say xl" data-a="say" data-t="' + esc(encodeURIComponent(q.say)) + '"><span aria-hidden="true">🔊</span> Play</button> <button class="say xl" data-a="sayslow" data-t="' + esc(encodeURIComponent(q.say)) + '" title="Slow" aria-label="Play slowly">🐢</button></div>';
   if (q.big) h += '<div class="qbig">' + esc(fill(q.big)) + '</div>' + (q.sub ? '<div class="qhint">' + esc(q.sub) + '</div>' : '');
   if (q.bigBg) h += '<div class="bgbig">' + bgS(q.bigBg) + (q.say ? sayB(q.say, 'lg') : '') + '</div>' + (q.bigP && showP ? '<div class="qpr">' + prT(q.bigP) + '</div>' : '');
-  if (q.sentence) h += '<div class="qhint">' + esc(fill(q.hint)) + '</div><div class="qsent bg" lang="bg">' + esc(fill(q.sentence)).replace('___', '<span class="blank">' + (ans ? esc(q.ans) : '&nbsp;&nbsp;&nbsp;') + '</span>') + '</div>';
+  if (q.sentence) h += '<div class="qhint">' + esc(fill(q.hint)) + '</div><div class="qsent bg" lang="bg">' + esc(fill(q.sentence)).replace('___', '<span class="blank">' + (ans ? esc(q.ans) : '&nbsp;&nbsp;&nbsp;<span class="sr-only" lang="en">blank</span>') + '</span>') + '</div>';
   h += '<div class="opts">' + q.opts.map((o, i) => {
     let c = 'opt'; if (ans) { if (o.ok) c += ' ok'; else if (i === s.sel) c += ' bad'; else c += ' dim'; }
     let inner;
     if (o.bg) inner = bgS(o.bg) + (showP && o.p ? '<span class="op">' + prT(o.p) + '</span>' : '');
     else if (o.bgopt) inner = bgS(o.t);
     else if (o.pr) inner = '<span class="prw" style="font-size:1.1rem">' + esc(o.t) + '</span>';
-    else inner = esc(fill(o.t));
+    else inner = '<span>' + esc(fill(o.t)) + '</span>';
     return '<button class="' + c + '" data-a="ans" data-i="' + i + '"' + (ans ? ' disabled' : '') + '>' + inner + '</button>';
   }).join('') + '</div>';
   if (ans) {
@@ -5944,14 +6007,14 @@ function qHtml(s) {
 function sessHtml(s) {
   const n = s.qs.length;
   let h = '';
-  if (!s.embed) h += '<div class="qtop"><button data-a="quit" aria-label="Leave">✕</button>' + bar(100 * (s.i + (s.sel != null ? 1 : 0)) / n) + '<span class="small mut">' + (s.i + 1) + '/' + n + '</span></div>';
+  if (!s.embed) h += '<h1 class="sr-only">' + esc(s.title || 'Quiz') + '</h1><div class="qtop"><button data-a="quit" aria-label="Leave">✕</button>' + bar(100 * (s.i + (s.sel != null ? 1 : 0)) / n) + '<span class="small mut">' + (s.i + 1) + '/' + n + '</span></div>';
   else h += '<div class="small mut" style="margin-bottom:6px">Question ' + (s.i + 1) + ' of ' + n + '</div>';
   return h + '<div class="card" style="margin-top:0">' + qHtml(s) + '</div>';
 }
 function resultHtml(s) {
   const n = s.qs.length, pct = Math.round(100 * s.score / n);
   const msg = pct >= 90 ? 'Excellent!' : pct >= 70 ? 'Well done!' : pct >= 50 ? 'Good effort. Another go will help.' : 'Keep going. Every miss is a lesson.';
-  let h = '<div class="card center"><div class="celebrate">' + (pct >= 70 ? '🎉' : '💪') + '</div><div class="score">' + s.score + '/' + n + '</div><h2 style="margin-top:6px">' + msg + '</h2>' + bar(pct) +
+  let h = '<h1 class="sr-only">' + esc(s.title || 'Quiz') + ': results</h1><div class="card center"><div class="celebrate">' + (pct >= 70 ? '🎉' : '💪') + '</div><div class="score">' + s.score + '/' + n + '</div><h2 style="margin-top:6px">' + msg + '</h2>' + bar(pct) +
     (s.lesson ? '<p style="margin-top:12px">' + (s.completed ? '✅ <b>Lesson complete!</b> It’s now in your revision list.' : lessonDone(s.lesson) ? 'This lesson is already complete.' : 'Score 70% or more to complete this lesson.') + '</p>' : '') + (s.lc ? '<p style="margin-top:12px">' + s.lcMsg + '</p>' : '') + '</div>';
   if (s.miss.length) h += '<div class="card"><h2>To revisit</h2>' + s.miss.map(q => { const r = q.reveal; return r ? '<div class="wcard"><div class="r-bg">' + bgS(r.bg) + sayB(r.bg) + '</div>' + (r.pr ? '<div class="prw">' + prT(r.pr) + '</div>' : '') + '<div>' + esc(fill(r.en)) + '</div></div>' : ''; }).join('') + '</div>';
   h += '<div class="btns"><button class="btn primary" data-a="retry">Try again</button><a class="btn" href="' + (s.ret || '#/practice') + '" data-a="endq">' + (s.lesson ? 'Back to lesson' : 'Done') + '</a></div>';
@@ -5962,7 +6025,7 @@ function viewQuiz() {
   if (s && s.route === 'quiz') return s.done ? resultHtml(s) : sessHtml(s);
   const q = ui.qSet;
   const types = [['mixed', 'Mixed (recommended)'], ['en2bg', 'English → Bulgarian'], ['bg2en', 'Bulgarian → English'], ['pron', 'Identify the pronunciation'], ['listen', 'Listening'], ['gap', 'Fill the missing word'], ['grammar', 'Choose the correct form'], ['alphabet', 'Alphabet: letters & sounds'], ['sounds', 'Listen: which word?']];
-  return '<a class="crumb" href="#/practice">‹ Practice</a><h1>❓ Quiz</h1><div class="card"><label for="qt">Topic</label><select id="qt" data-ch="qTopic">' + topicOptions(q.topic) + '</select><label for="qy">Question type</label><select id="qy" data-ch="qType">' +
+  return '<a class="crumb" href="#/practice">‹ Practice</a><h1><span aria-hidden="true">❓</span> Quiz</h1><div class="card"><label for="qt">Topic</label><select id="qt" data-ch="qTopic">' + topicOptions(q.topic) + '</select><label for="qy">Question type</label><select id="qy" data-ch="qType">' +
     types.map(t => '<option value="' + t[0] + '"' + (q.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select><label for="qn">Number of questions</label><select id="qn" data-ch="qN">' + [5, 10, 15, 20].map(n => '<option' + (q.n === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
     '<div class="btns"><button class="btn primary block" data-a="startQuiz">Start quiz</button></div><p class="small mut">Quizzes automatically mix in older words you’ve already seen, so nothing gets forgotten.</p></div>';
 }
@@ -5972,7 +6035,7 @@ function viewFlash() {
   const f = ui.fc;
   if (f && f.done) {
     const t = f.n.easy + f.n.prac + f.n.diff;
-    return '<div class="card center"><div class="celebrate">🗂️</div><h2>Deck finished</h2><p class="mut">You rated ' + t + ' card' + (t === 1 ? '' : 's') + '.</p><div class="stats"><div class="stat"><b>' + f.n.easy + '</b><span>Easy</span></div><div class="stat"><b>' + f.n.prac + '</b><span>Needs practice</span></div><div class="stat"><b>' + f.n.diff + '</b><span>Difficult</span></div></div>' +
+    return '<h1 class="sr-only">Flashcards</h1><div class="card center"><div class="celebrate">🗂️</div><h2>Deck finished</h2><p class="mut">You rated ' + t + ' card' + (t === 1 ? '' : 's') + '.</p><div class="stats"><div class="stat"><b>' + f.n.easy + '</b><span>Easy</span></div><div class="stat"><b>' + f.n.prac + '</b><span>Needs practice</span></div><div class="stat"><b>' + f.n.diff + '</b><span>Difficult</span></div></div>' +
       '<div class="btns" style="justify-content:center"><button class="btn primary" data-a="fcAgain">Study again</button><button class="btn" data-a="fcEnd">Back</button></div></div>';
   }
   if (f) {
@@ -5980,14 +6043,14 @@ function viewFlash() {
     if (!it) { f.i++; if (f.i >= f.ids.length) f.done = true; return viewFlash(); }
     const front = f.dir === 'bg2en' ? '<div class="bigw bg" lang="bg">' + esc(fill(it.bg)) + '</div>' + sayB(it.bg, 'lg') : '<div class="bigw">' + esc(fill(it.en)) + '</div>';
     const back = (f.dir === 'bg2en' ? '<div class="bigw" style="font-size:1.6rem">' + esc(fill(it.en)) + '</div>' : '<div class="bigw bg" lang="bg">' + esc(fill(it.bg)) + '</div>' + sayB(it.bg, 'lg')) + (it.pr ? '<div class="prw" style="font-size:1.2rem">' + prT(it.pr) + '</div>' : '') + (it.note ? '<div class="small mut">' + md(fill(it.note)) + '</div>' : '') + (f.dir === 'bg2en' ? sayB(it.bg) : '');
-    return '<div class="qtop"><button data-a="fcEnd" aria-label="Leave">✕</button>' + bar(100 * f.i / f.ids.length) + '<span class="small mut">' + (f.i + 1) + '/' + f.ids.length + '</span></div>' +
-      '<div class="fcw"><div class="fc ' + (f.flip ? 'flip' : '') + '" id="fc" data-a="flip" role="button" tabindex="0" aria-label="Flip card"><div class="fc-in"><div class="fc-f">' + front + '<span class="tapn">tap to reveal</span></div><div class="fc-b">' + back + '</div></div></div></div>' +
-      '<div class="rate ' + (f.flip ? '' : 'hide') + '" id="rate"><button class="btn" data-a="rate" data-g="easy">✅<span>Easy</span></button><button class="btn" data-a="rate" data-g="prac">🔁<span>Needs practice</span></button><button class="btn" data-a="rate" data-g="diff">😬<span>Difficult</span></button></div>' +
+    return '<h1 class="sr-only">Flashcards</h1><div class="qtop"><button data-a="fcEnd" aria-label="Leave">✕</button>' + bar(100 * f.i / f.ids.length) + '<span class="small mut">' + (f.i + 1) + '/' + f.ids.length + '</span></div>' +
+      '<div class="fcw"><div class="fc ' + (f.flip ? 'flip' : '') + '" id="fc" data-a="flip"><div class="fc-in"><div class="fc-f"' + (f.flip ? ' aria-hidden="true" inert' : '') + '>' + front + '<button type="button" class="tapn" data-a="flip">tap to reveal</button></div><div class="fc-b"' + (f.flip ? '' : ' aria-hidden="true" inert') + '>' + back + '</div></div></div></div>' +
+      '<div class="rate ' + (f.flip ? '' : 'hide') + '" id="rate"><button class="btn" data-a="rate" data-g="easy"><span aria-hidden="true">✅</span><span>Easy</span></button><button class="btn" data-a="rate" data-g="prac"><span aria-hidden="true">🔁</span><span>Needs practice</span></button><button class="btn" data-a="rate" data-g="diff"><span aria-hidden="true">😬</span><span>Difficult</span></button></div>' +
       '<div class="fcnav" style="margin-top:12px"><button class="btn sm ghost" data-a="fcSkip">Skip</button><span>' + (f.review ? 'Revision' : '') + '</span><button class="btn sm ghost" data-a="fcShuffle">🔀 Shuffle</button></div>';
   }
   const s = ui.fcSet, fp = fcPool(s), pool = fp.pool;
   const filt = [['all', 'All cards'], ['new', 'Not rated yet'], ['prac', 'Needs practice'], ['diff', 'Difficult'], ['easy', 'Easy']];
-  return '<a class="crumb" href="#/practice">‹ Practice</a><h1>🗂️ Flashcards</h1><div class="card"><label for="ft">Topic</label><select id="ft" data-ch="fcTopic">' + topicOptions(s.topic, { letters: 1, special: 1 }) + '</select>' +
+  return '<a class="crumb" href="#/practice">‹ Practice</a><h1><span aria-hidden="true">🗂️</span> Flashcards</h1><div class="card"><label for="ft">Topic</label><select id="ft" data-ch="fcTopic">' + topicOptions(s.topic, { letters: 1, special: 1 }) + '</select>' +
     '<label for="fd">Show first</label><select id="fd" data-ch="fcDir"><option value="bg2en"' + (s.dir === 'bg2en' ? ' selected' : '') + '>Bulgarian (then reveal English)</option><option value="en2bg"' + (s.dir === 'en2bg' ? ' selected' : '') + '>English (then reveal Bulgarian)</option></select>' +
     '<label for="ff">Which cards</label><select id="ff" data-ch="fcFilter">' + filt.map(x => '<option value="' + x[0] + '"' + (s.filter === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' +
     '<p class="mut small"><b>' + pool.length + '</b> card' + (pool.length === 1 ? '' : 's') + ' in this deck. Cards are shuffled.' + (fp.note ? ' <i>' + esc(fp.note) + '</i>' : '') + '</p><div class="btns"><button class="btn primary block" data-a="startfc">Start flashcards</button></div></div>' +
@@ -5998,10 +6061,10 @@ function viewFlash() {
 function initB() { const b = ui.bld, q = b.list[b.i]; b.bank = bBank(q); b.ans = []; b.res = null; b.hint = false; }
 function viewBuild() {
   const b = ui.bld;
-  if (b && b.done) return '<div class="card center"><div class="celebrate">🧱</div><div class="score">' + b.score + '/' + b.list.length + '</div><h2>Sentences built</h2>' + bar(100 * b.score / b.list.length) + '<div class="btns" style="justify-content:center"><button class="btn primary" data-a="startBuild">Another set</button><button class="btn" data-a="bEnd">Done</button></div></div>';
+  if (b && b.done) return '<h1 class="sr-only">Sentence builder</h1><div class="card center"><div class="celebrate">🧱</div><div class="score">' + b.score + '/' + b.list.length + '</div><h2>Sentences built</h2>' + bar(100 * b.score / b.list.length) + '<div class="btns" style="justify-content:center"><button class="btn primary" data-a="startBuild">Another set</button><button class="btn" data-a="bEnd">Done</button></div></div>';
   if (b) {
     const q = b.list[b.i], used = b.ans, words = b.ans.map(k => b.bank.filter(x => x.k === k)[0]);
-    let h = '<div class="qtop"><button data-a="bEnd" aria-label="Leave">✕</button>' + bar(100 * b.i / b.list.length) + '<span class="small mut">' + (b.i + 1) + '/' + b.list.length + '</span></div><div class="card" style="margin-top:0"><div class="qlabel">Build this sentence</div><div class="qbig" style="font-size:1.35rem">' + esc(fill(q.en)) + '</div>' +
+    let h = '<h1 class="sr-only">Sentence builder</h1><div class="qtop"><button data-a="bEnd" aria-label="Leave">✕</button>' + bar(100 * b.i / b.list.length) + '<span class="small mut">' + (b.i + 1) + '/' + b.list.length + '</span></div><div class="card" style="margin-top:0"><div class="qlabel">Build this sentence</div><div class="qbig" style="font-size:1.35rem">' + esc(fill(q.en)) + '</div>' +
       (b.hint ? '<div class="qhint">Starts with: <b class="bg" lang="bg">' + esc(bTokens(q)[0]) + '</b></div>' : '') +
       '<div class="abox ' + (b.res || '') + '">' + (words.length ? words.map(w => '<button class="tok bg" lang="bg" data-a="bun" data-k="' + w.k + '"' + (b.res ? ' disabled' : '') + '>' + esc(w.t) + '</button>').join('') : '<span class="mut small">Tap the words below, in order</span>') + '</div>' +
       '<div class="bank">' + b.bank.map(w => '<button class="tok bg ' + (used.indexOf(w.k) >= 0 ? 'used' : '') + '" lang="bg" data-a="bpick" data-k="' + w.k + '"' + (used.indexOf(w.k) >= 0 || b.res ? ' disabled' : '') + '>' + esc(w.t) + '</button>').join('') + '</div>';
@@ -6012,7 +6075,7 @@ function viewBuild() {
     }
     return h + '</div>';
   }
-  return '<a class="crumb" href="#/practice">‹ Practice</a><h1>🧱 Sentence builder</h1><p class="mut">You get the English. Arrange the Bulgarian words into a correct sentence. Word order is flexible in Bulgarian, so some alternatives are accepted too.</p><div class="card"><label for="bt">Topic</label><select id="bt" data-ch="bTopic">' + topicOptions(ui.bSet.topic, { need: 'bq' }) + '</select>' +
+  return '<a class="crumb" href="#/practice">‹ Practice</a><h1><span aria-hidden="true">🧱</span> Sentence builder</h1><p class="mut">You get the English. Arrange the Bulgarian words into a correct sentence. Word order is flexible in Bulgarian, so some alternatives are accepted too.</p><div class="card"><label for="bt">Topic</label><select id="bt" data-ch="bTopic">' + topicOptions(ui.bSet.topic, { need: 'bq' }) + '</select>' +
     '<p class="small mut"><b>' + topicBQ(ui.bSet.topic).length + '</b> sentences available.</p><div class="btns"><button class="btn primary block" data-a="startBuild">Start</button></div></div>';
 }
 
@@ -6020,7 +6083,7 @@ function viewBuild() {
 function viewReview() {
   const due = dueIds(), dif = difficultIds(), keys = Object.keys(S.srs).filter(id => getItem(id));
   const nw = keys.filter(k => S.srs[k].b === 0).length, lr = keys.filter(k => S.srs[k].b >= 1 && S.srs[k].b <= 2).length, st = keys.filter(k => S.srs[k].b >= 3).length;
-  let h = '<h1>🔁 Review</h1><p class="mut">Short, regular review is how words stay in your head. Words reappear just before you’d forget them.</p>';
+  let h = '<h1><span aria-hidden="true">🔁</span> Review</h1><p class="mut">Short, regular review is how words stay in your head. Words reappear just before you’d forget them.</p>';
   h += '<div class="card"><h2>Today</h2>' + (due.length ? '<p style="margin-top:0"><b>' + due.length + '</b> word' + (due.length > 1 ? 's' : '') + ' due for review.</p><div class="btns"><button class="btn rose" data-a="revfc">Flashcards (' + Math.min(15, due.length) + ')</button><button class="btn" data-a="revquiz">Quiz me</button></div>' :
     '<p class="mut" style="margin-top:0">🎉 You’re all caught up. Want a little extra practice?</p><div class="btns"><button class="btn rose" data-a="revfc">Quick warm-up</button><button class="btn" data-a="revquiz">Quiz me</button><a class="btn" href="#/flash">Browse flashcards</a></div>') + '</div>';
   h += '<div class="card"><h2>Memory strength</h2><div class="grid3"><div class="stat"><b>' + nw + '</b><span>new</span></div><div class="stat"><b>' + lr + '</b><span>learning</span></div><div class="stat"><b>' + st + '</b><span>strong</span></div></div>' + (keys.length ? bar(100 * st / keys.length) : '') + '</div>';
@@ -6033,16 +6096,16 @@ function viewDaily() {
   const d = ui.daily;
   if (!d) {
     const n = S.daily.n + 1, doneToday = !!S.daily.done[dkey()], p = dailyPlan(n);
-    return '<a class="crumb" href="#/">‹ Home</a><h1>📆 Day ' + n + '</h1><div class="card"><p style="margin-top:0">' + (doneToday ? '✅ Today’s challenge is done, but you can do a bonus one.' : 'Your challenge for today takes about 10–15 minutes.') + '</p><ol><li><b>5 new words</b></li><li><b>2 useful expressions</b></li><li><b>1 language tip</b></li><li><b>A short exercise</b></li><li><b>1 revision question</b></li></ol>' +
+    return '<a class="crumb" href="#/">‹ Home</a><h1><span aria-hidden="true">📆</span> Day ' + n + '</h1><div class="card"><p style="margin-top:0">' + (doneToday ? '✅ Today’s challenge is done, but you can do a bonus one.' : 'Your challenge for today takes about 10–15 minutes.') + '</p><ol><li><b>5 new words</b></li><li><b>2 useful expressions</b></li><li><b>1 language tip</b></li><li><b>A short exercise</b></li><li><b>1 revision question</b></li></ol>' +
       '<div class="btns"><button class="btn primary block" data-a="dbegin">Let’s go</button></div></div><div class="card flat"><b>Preview:</b> ' + p.words.map(w => '<span class="bgw" lang="bg">' + esc(fill(w.bg)) + '</span>').join(', ') + '</div>';
   }
-  const p = d.plan, dots = '<div class="stepdots">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (d.step >= i ? 'on' : '') + '"></i>').join('') + '</div>';
-  const head = '<div class="qtop"><button data-a="dquit" aria-label="Leave">✕</button><h2 style="margin:0">Day ' + p.n + '</h2></div>' + dots;
+  const p = d.plan, dots = '<div class="stepdots" role="img" aria-label="Step ' + Math.min(d.step, 6) + ' of 6">' + [1, 2, 3, 4, 5, 6].map(i => '<i class="' + (d.step >= i ? 'on' : '') + '"></i>').join('') + '</div>';
+  const head = '<div class="qtop"><button data-a="dquit" aria-label="Leave">✕</button><h1 style="margin:0;font-size:1.25rem">Day ' + p.n + '</h1></div>' + dots;
   if (d.step === 1) return head + '<div class="card rowsx"><h2>5 new words</h2><p class="mut small" style="margin-top:0">Say each one out loud after you hear it.</p>' + p.words.map(itemRow).join('') + '<div class="btns"><button class="btn primary block" data-a="dnext">Continue</button></div></div>';
   if (d.step === 2) return head + '<div class="card rowsx"><h2>2 useful expressions</h2>' + p.ex.map(itemRow).join('') + '<div class="btns"><button class="btn primary block" data-a="dnext">Continue</button></div></div>';
   if (d.step === 3) return head + '<div class="card"><h2>💡 ' + esc(p.tip ? p.tip.t : 'Tip') + '</h2><p>' + md(p.tip ? p.tip.b : 'Keep going!') + '</p><div class="btns"><button class="btn primary block" data-a="dnext">Continue</button></div></div>';
-  if (d.step === 4) return head + '<h3 style="margin-top:0">Short exercise</h3>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : '');
-  if (d.step === 5) return head + '<h3 style="margin-top:0">Revision question</h3>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : '');
+  if (d.step === 4) return head + '<h2 class="h3" style="margin-top:0">Short exercise</h2>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : '');
+  if (d.step === 5) return head + '<h2 class="h3" style="margin-top:0">Revision question</h2>' + (ui.sess && ui.sess.route === 'daily' ? sessHtml(ui.sess) : '');
   return head + '<div class="card center"><div class="celebrate">🌟</div><h2>Day ' + p.n + ' complete!</h2><p class="mut">+30 XP · ' + (curStreak() ? '🔥 ' + curStreak() + '-day streak' : 'Come back tomorrow to start a streak') + '</p><p>Today’s 7 items are now in your revision list.</p><div class="btns" style="justify-content:center"><a class="btn primary" href="#/" data-a="dend">Home</a><button class="btn" data-a="dbegin">Bonus day ' + (p.n + 1) + '</button></div></div>';
 }
 
@@ -6050,18 +6113,18 @@ function viewDaily() {
 function viewProgress() {
   const keys = Object.keys(S.srs).filter(id => getItem(id)), done = LESSONS.filter(l => lessonDone(l.id)).length, q = S.quiz;
   const acc = q.n ? Math.round(100 * q.ok / q.n) : 0, hist = q.hist.slice(-12);
-  let h = '<h1>📊 Progress</h1><div class="stats"><div class="stat"><b>' + done + '/' + LESSONS.length + '</b><span>lessons</span></div><div class="stat"><b>' + keys.length + '</b><span>words learned</span></div><div class="stat"><b>' + (curStreak() ? '🔥 ' + curStreak() : '—') + '</b><span>streak (best ' + S.act.best + ')</span></div><div class="stat"><b>' + S.xp + '</b><span>XP</span></div></div>';
+  let h = '<h1><span aria-hidden="true">📊</span> Progress</h1><div class="stats"><div class="stat"><b>' + done + '/' + LESSONS.length + '</b><span>lessons</span></div><div class="stat"><b>' + keys.length + '</b><span>words learned</span></div><div class="stat"><b>' + (curStreak() ? '🔥 ' + curStreak() : '—') + '</b><span>streak (best ' + S.act.best + ')</span></div><div class="stat"><b>' + S.xp + '</b><span>XP</span></div></div>';
   h += '<div class="card"><h2>Course</h2>' + MODS.map(m => { const p = modProgress(m.id); return '<a class="lvl" href="#/module/' + m.id + '" style="color:inherit"><div style="width:30px;font-size:1.3rem">' + m.ic + '</div><div style="flex:1"><b>' + esc(m.t) + '</b>' + bar(p.pct) + '</div><div class="small mut">' + p.done + '/' + p.total + '</div></a>'; }).join('') + '</div>';
   h += '<div class="card"><h2>Levels</h2>' + LEVELS.map(l => { const p = levelProgress(l.id); return '<div class="lvl"><div style="flex:1"><b>' + esc(l.name) + '</b>' + bar(p.pct) + '<div class="small mut">' + l.can.join(' · ') + '</div></div><div class="small mut">' + p.pct + '%</div></div>'; }).join('') + '</div>';
   h += '<div class="card"><h2>🏅 Level checks</h2><p class="mut small" style="margin-top:0">Take a 15-question check for any level from the <a href="#/course">Course</a> page. Pass mark: 70%.</p>' + LV_ORDER.filter(x => x !== 'B0').map(l => '<div class="lvl" style="padding:6px 0"><div style="flex:1"><b>' + l + '</b>' + bar(S.lt[l] ? S.lt[l].pct : 0, S.lt[l] && S.lt[l].pass ? '' : 'gold') + '</div><div class="small mut">' + (S.lt[l] ? S.lt[l].pct + '%' + (S.lt[l].pass ? ' ✓' : '') : 'not taken') + '</div></div>').join('') + '</div>';
   h += '<div class="card"><h2>Quiz scores</h2><p class="mut" style="margin-top:0">' + (q.n ? q.ok + ' of ' + q.n + ' answers correct (' + acc + '%)' : 'No answers yet.') + '</p>' +
     Object.keys(CATS).filter(c => q.by[c]).map(c => { const x = q.by[c], p = Math.round(100 * x.ok / x.n); return '<div class="lvl" style="padding:8px 0"><div style="flex:1"><b>' + CATS[c] + '</b>' + bar(p, 'gold') + '</div><div class="small mut">' + p + '%</div></div>'; }).join('') +
-    (hist.length ? '<div class="small mut" style="margin-top:8px">Last ' + hist.length + ' quizzes</div><div class="spark">' + hist.map(x => '<i style="height:' + Math.max(6, x.pct * .46) + 'px" title="' + x.pct + '%"></i>').join('') + '</div>' : '') + '</div>';
+    (hist.length ? '<div class="small mut" style="margin-top:8px">Last ' + hist.length + ' quizzes</div><div class="spark" role="img" aria-label="' + esc('Recent quiz scores: ' + hist.map(x => x.pct + '%').join(', ')) + '">' + hist.map(x => '<i style="height:' + Math.max(6, x.pct * .46) + 'px" title="' + x.pct + '%"></i>').join('') + '</div>' : '') + '</div>';
   const when = t => t ? new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'never';
   h += '<div class="card"><h2>💾 Saving & backup</h2><p style="margin-top:0">' + (storageOK ? '✅ <b>Progress saves automatically</b> on this device (last saved ' + when(S.saved) + ').' : '⚠️ <b>This view can’t keep progress between visits.</b> Save a backup file so you can continue later.') + '</p>' +
     '<p class="mut small">Your progress is stored twice inside your browser. For extra safety, save a backup file now and then (last backup: ' + when(S.bk) + '). Open that file here any time to carry on exactly where you stopped, on this device or another.</p>' +
     '<div class="btns"><button class="btn primary sm" data-a="bkfile">Save backup file</button>' + (canShareFile() ? '<button class="btn sm" data-a="bkshare">Share / save to Files</button>' : '') + '<button class="btn sm" data-a="bkload">Open a backup file</button></div><input type="file" id="bkin" accept=".json,.txt,application/json,text/plain" hidden>' +
-    '<details style="margin-top:10px"><summary>No file button working? Use a backup code instead</summary><div><p class="mut small">Copy the code into Notes, Messages or an email to yourself. To restore, paste it back here.</p><textarea id="bk" placeholder="Backup code appears here. Paste a code here to restore." spellcheck="false"></textarea>' +
+    '<details style="margin-top:10px"><summary>No file button working? Use a backup code instead</summary><div><p class="mut small">Copy the code into Notes, Messages or an email to yourself. To restore, paste it back here.</p><textarea id="bk" aria-label="Backup code" placeholder="Backup code appears here. Paste a code here to restore." spellcheck="false"></textarea>' +
     '<div class="btns"><button class="btn sm" data-a="bkshow">Show my code</button><button class="btn sm" data-a="bkcopy">Copy</button><button class="btn sm" data-a="bkrestore">Restore from code</button></div></div></details></div>';
   h += '<div class="grid2"><a class="btn block" href="#/settings">⚙️ Settings</a><a class="btn block" href="#/guide">🧭 Guide</a></div>';
   return h;
@@ -6071,7 +6134,7 @@ function viewProgress() {
 function viewGuide(sec) {
   const D = (id, t, body) => '<details id="g-' + id + '"' + (sec === id ? ' open' : '') + '><summary>' + t + '</summary><div>' + body + '</div></details>';
   const key = LBY.m1l1.intro.slice(LBY.m1l1.intro.indexOf('<div class="tblw">'), LBY.m1l1.intro.indexOf('</table></div>') + 14);
-  let h = '<h1>🧭 Guide</h1>';
+  let h = '<h1><span aria-hidden="true">🧭</span> Guide</h1>';
   h += D('start', 'Start here', '<ol><li>Do <b>Module 1</b> (the alphabet) one lesson per sitting, about ten minutes.</li><li>Then the <b>daily challenge</b> on Home: 10–15 minutes.</li><li>Open <b>Review</b> whenever it shows words due.</li><li>Say everything out loud. Use 🔊 and copy the rhythm.</li></ol><p class="mut">Don’t rush: ten minutes every day beats an hour once a week.</p>');
   h += D('mac', 'Open it on a Mac', '<ol><li>Save the file <b>Bulgarian-Handbook.html</b> somewhere permanent, like your Documents folder.</li><li><b>Double-click</b> it. It opens in your default browser (Safari or Chrome both work).</li><li>Press <b>⌘D</b> to bookmark it so it’s one click away.</li><li>Use the <b>same browser every time</b>: each browser keeps its own progress.</li><li>It works <b>offline</b>. No internet or installation needed.</li></ol><p class="mut small">If the file opens as plain text, right-click it → Open With → Safari.</p>');
   h += D('iphone', 'Open it on an iPhone', '<div class="box warn"><span class="bi">⚠️</span><div><b>Don’t open it from WhatsApp, Messages, Mail or the Files preview.</b> Those open a preview where the buttons can’t work. Use one of the two ways below.</div></div>' +
@@ -6089,8 +6152,8 @@ function viewGuide(sec) {
 function viewSettings() {
   const n = S.names, v = TTS.voice;
   const tg = (k, t, d) => '<label class="tgl"><span><b>' + t + '</b><br><span class="small mut">' + d + '</span></span><input type="checkbox" data-ch="set:' + k + '"' + (S.set[k] ? ' checked' : '') + '></label>';
-  const f = (k, t) => '<label for="n-' + k + '">' + t + '</label><input type="text" id="n-' + k + '" data-ch="nm:' + k + '" value="' + esc(n[k]) + '" autocomplete="off" autocapitalize="off">';
-  return '<h1>⚙️ Settings</h1>' +
+  const f = (k, t) => '<label for="n-' + k + '">' + t + '</label><input type="text" id="n-' + k + '"' + (k.slice(-1) === 'C' ? ' lang="bg"' : '') + ' data-ch="nm:' + k + '" value="' + esc(n[k]) + '" autocomplete="off" autocapitalize="off">';
+  return '<h1><span aria-hidden="true">⚙️</span> Settings</h1>' +
     '<div class="card"><h2>Names in the dialogues</h2><p class="mut small" style="margin-top:0">Used in introductions and family dialogues. Change them any time.</p>' + f('me', 'Your name') + f('meC', 'Your name in Cyrillic') + f('meP', 'How it sounds (e.g. kee-A-ra)') + '<div class="btns"><button class="btn sm" data-a="suggest">Suggest Cyrillic from my name</button></div>' + f('bf', 'Partner’s name') + f('bfC', 'Partner’s name in Cyrillic') + f('bfP', 'How it sounds') + '</div>' +
     '<div class="card"><h2>Learning</h2>' + tg('pron', 'Show pronunciation in lessons', 'The CAPITALS respelling under each word') + tg('qp', 'Show pronunciation in quiz answers', 'Turn off to practise reading Cyrillic without help') + tg('slow', 'Slow speech', 'The voice speaks more slowly (good for learning)') + tg('approx', 'Approximate voice if Bulgarian isn’t installed', 'Uses a close-sounding Slavic voice as a stand-in. Less accurate, but better than silence.') + '</div>' +
     '<div class="card"><h2>Voice</h2><p style="margin-top:0">' + (v ? '✅ Bulgarian voice found: <b>' + esc(v.name) + '</b> (' + esc(v.lang) + ')' : (S.set.approx && TTS.canApprox() ? '🟡 Using an approximate voice (' + esc(TTS.alt.name) + '). Add a Bulgarian voice for the real thing.' : (TTS.ok ? '⚠️ No Bulgarian voice found on this device yet.' : '⚠️ Speech isn’t supported in this browser.'))) + '</p><div class="btns" style="margin-top:0"><button class="btn sm" data-a="say" data-t="' + esc(encodeURIComponent('Здравей! Как си?')) + '">🔊 Test voice</button><a class="btn sm" href="#/guide/voice">Voice setup help</a></div></div>' +
@@ -6108,13 +6171,13 @@ function wordsList() {
   return items.slice(0, 60).map(itemRow).join('') + (items.length > 60 ? '<p class="small mut center">Showing 60 of ' + items.length + '. Type to narrow it down.</p>' : '');
 }
 function viewWords() {
-  return '<a class="crumb" href="#/practice">‹ Practice</a><h1>📖 Phrasebook</h1><div class="card"><input type="text" id="q" placeholder="Search Bulgarian, sound or English" value="' + esc(ui.q) + '" autocomplete="off" autocapitalize="off"><label for="wm">Module</label><select id="wm" data-ch="wm"><option value="all">All modules</option>' +
-    MODS.map(m => '<option value="' + m.id + '"' + (ui.wm === String(m.id) ? ' selected' : '') + '>' + m.id + ' · ' + esc(m.t) + '</option>').join('') + '</select></div><div class="card rowsx" id="plist">' + wordsList() + '</div>';
+  return '<a class="crumb" href="#/practice">‹ Practice</a><h1><span aria-hidden="true">📖</span> Phrasebook</h1><div class="card"><input type="text" id="q" aria-label="Search the phrasebook" placeholder="Search Bulgarian, sound or English" value="' + esc(ui.q) + '" autocomplete="off" autocapitalize="off"><label for="wm">Module</label><select id="wm" data-ch="wm"><option value="all">All modules</option>' +
+    MODS.map(m => '<option value="' + m.id + '"' + (ui.wm === String(m.id) ? ' selected' : '') + '>' + m.id + ' · ' + esc(m.t) + '</option>').join('') + '</select></div><div id="pcount" class="sr-only" role="status" aria-live="polite"></div><div class="card rowsx" id="plist">' + wordsList() + '</div>';
 }
 
 function sheetHtml() {
   const L = LETTERS.filter(x => x.u === ui.sheet)[0]; if (!L) return '';
-  return '<div class="sheetbg" data-a="closeb"><div class="sheet" role="dialog" aria-label="Letter ' + L.u + '"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="bigl bg" lang="bg">' + L.u + ' <small>' + L.l + '</small></div><button class="say" data-a="closeb2" aria-label="Close">✕</button></div>' +
+  return '<div class="sheetbg" data-a="closeb"><div class="sheet" role="dialog" aria-modal="true" aria-label="Letter ' + L.u + '"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="bigl bg" lang="bg">' + L.u + ' <small>' + L.l + '</small></div><button class="say" data-a="closeb2" aria-label="Close">✕</button></div>' +
     '<h2 style="margin-top:10px">Sounds like <span class="prw">' + esc(L.snd) + '</span></h2><p>' + esc(L.eng) + '.</p><p class="mut">' + esc(L.tip) + '</p><div class="card flat" style="margin:10px 0"><div class="r-bg">' + bgS(L.ex) + sayB(L.ex, 'lg') + '</div><div class="prw">' + esc(L.exp) + '</div><div>' + esc(L.exe) + '</div></div></div></div>';
 }
 
@@ -6154,11 +6217,11 @@ function shareBackup() {
 function askConfirm(msg, okLabel, fn, danger) { ui.cf = { msg: msg, ok: okLabel || 'OK', fn: fn, danger: !!danger }; renderSheet(); }
 function confirmSheetHtml() {
   const c = ui.cf;
-  return '<div class="sheetbg" data-a="cfNo"><div class="sheet" role="dialog" aria-label="Please confirm"><p style="font-size:1.1rem;margin:4px 0 14px"><b>' + esc(c.msg) + '</b></p><div class="btns" style="margin-top:0"><button class="btn ' + (c.danger ? 'danger' : 'primary') + '" data-a="cfYes">' + esc(c.ok) + '</button><button class="btn ghost" data-a="cfNo2">Cancel</button></div></div></div>';
+  return '<div class="sheetbg" data-a="cfNo"><div class="sheet" role="alertdialog" aria-modal="true" aria-label="Please confirm" aria-describedby="cf-msg"><p id="cf-msg" style="font-size:1.1rem;margin:4px 0 14px"><b>' + esc(c.msg) + '</b></p><div class="btns" style="margin-top:0"><button class="btn ' + (c.danger ? 'danger' : 'primary') + '" data-a="cfYes">' + esc(c.ok) + '</button><button class="btn ghost" data-a="cfNo2">Cancel</button></div></div></div>';
 }
 function voiceSheetHtml() {
   const un = ui.vs === 'unsupported', can = TTS.canApprox();
-  return '<div class="sheetbg" data-a="vsClose"><div class="sheet" role="dialog" aria-label="Voice"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2 style="margin:0">🔊 ' + (un ? 'Sound isn’t available here' : 'Add a Bulgarian voice') + '</h2><button class="say" data-a="vsClose2" aria-label="Close">✕</button></div>' +
+  return '<div class="sheetbg" data-a="vsClose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Voice"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2 style="margin:0">🔊 ' + (un ? 'Sound isn’t available here' : 'Add a Bulgarian voice') + '</h2><button class="say" data-a="vsClose2" aria-label="Close">✕</button></div>' +
     (un ? '<p>This viewer can’t play speech. Open the app in <b>Safari</b> or <b>Chrome</b> to hear Bulgarian. Everything else works as normal, and every word shows how to say it.</p>' :
       '<p>Your device doesn’t have a Bulgarian voice yet. Adding one is free, built in, and takes about a minute:</p><p class="small"><b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Bulgarian.<br><b>Mac:</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices… → Bulgarian.</p>' +
       (can ? '<p class="small mut">Until then you can use a close-sounding Slavic voice. It’s only approximate: stress and some sounds will be off, so trust the CAPITAL-letter respelling.</p>' : '<p class="small mut">Until then, use the CAPITAL-letter respelling under every word to say it yourself.</p>')) +
@@ -6172,7 +6235,7 @@ const ACT = {
   go(el) { go(el.dataset.h); },
   flag(el) {
     const id = el.dataset.id, e = srsTouch(id); e.df = e.df ? 0 : 1; if (e.df) { e.st = 'diff'; e.b = 0; e.d = Date.now() + 600000; } else if (e.st === 'diff') e.st = 'new'; save();
-    el.classList.toggle('on', !!e.df); toast(e.df ? 'Added to your difficult words ⚑' : 'Removed from difficult words');
+    el.classList.toggle('on', !!e.df); el.setAttribute('aria-pressed', !!e.df); toast(e.df ? 'Added to your difficult words ⚑' : 'Removed from difficult words');
   },
   letter(el) { ui.sheet = el.dataset.u; renderSheet(); const L = LETTERS.filter(x => x.u === ui.sheet)[0]; if (L && TTS.has()) sayText(L.ex); },
   closeb(el, ev) { if (ev.target === el) { ui.sheet = null; renderSheet(); } },
@@ -6236,7 +6299,8 @@ const ACT = {
   },
   alphaFc() { ui.fcSet.topic = 'alpha'; ui.fcSet.filter = 'all'; go('#/flash'); },
   flip() {
-    const f = ui.fc; if (!f) return; f.flip = !f.flip; const c = $('#fc'), r = $('#rate'); if (c) c.classList.toggle('flip', f.flip); if (r) r.classList.toggle('hide', !f.flip);
+    const f = ui.fc; if (!f) return; f.flip = !f.flip; const c = $('#fc'), r = $('#rate'); if (r) r.classList.toggle('hide', !f.flip);
+    if (c) { c.classList.toggle('flip', f.flip); const fr = c.querySelector('.fc-f'), bk = c.querySelector('.fc-b'); fr.inert = f.flip; bk.inert = !f.flip; fr.setAttribute('aria-hidden', f.flip); bk.setAttribute('aria-hidden', !f.flip); focusEl(f.flip ? bk : fr.querySelector('.tapn')); }
   },
   rate(el) {
     const f = ui.fc, g = el.dataset.g; srsGrade(f.ids[f.i], g); f.n[g]++; addXP(1); f.i++; f.flip = false;
@@ -6359,18 +6423,30 @@ function cyrToPron(c) {
 
 /* ================= RENDER / ROUTER ================= */
 function applyTheme() { const r = document.documentElement; if (S.set.theme === 'light' || S.set.theme === 'dark') r.setAttribute('data-theme', S.set.theme); else r.removeAttribute('data-theme'); }
-function renderSheet() { const e = $('#sheet'); if (e) e.innerHTML = ui.cf ? confirmSheetHtml() : ui.vs ? voiceSheetHtml() : ui.sheet ? sheetHtml() : ''; }
+function renderSheet() {
+  const e = $('#sheet'); if (!e) return;
+  const html = ui.cf ? confirmSheetHtml() : ui.vs ? voiceSheetHtml() : ui.sheet ? sheetHtml() : '';
+  const was = !!e.firstElementChild, inside = e.contains(document.activeElement);
+  if (!html && !was) return;
+  if (html && !was) sheetOpener = document.activeElement;
+  const fk = inside ? focusKey(document.activeElement) : null;
+  e.innerHTML = bgMark(html);
+  const app = $('#app'); if (app) app.inert = !!html;
+  if (html) { if (!was || inside) focusEl((fk && e.querySelector(fk)) || e.querySelector('[data-a="cfNo2"],[data-a="closeb2"],[data-a="vsClose2"]')); }
+  else { const o = sheetOpener; sheetOpener = null; if (o && document.contains(o)) o.focus(); }
+}
 function renderNav() {
   const cur = NAVMAP[ui.route.v] || ui.route.v, due = dueIds().length;
-  $('#tabs').innerHTML = '<div class="brand">🌹 Български</div>' + NAVS.map(n => '<a href="#/' + (n[0] === 'home' ? '' : n[0]) + '" class="' + (cur === n[0] ? 'on' : '') + '"><i>' + n[1] + '</i>' + n[2] + (n[0] === 'review' && due ? '<b>' + Math.min(due, 99) + '</b>' : '') + '</a>').join('') +
-    '<a class="xtra" href="#/guide"><i>🧭</i>Guide</a><a class="xtra" href="#/settings"><i>⚙️</i>Settings</a>';
+  $('#tabs').innerHTML = '<div class="brand"><span aria-hidden="true">🌹</span> <span lang="bg">Български</span></div>' + NAVS.map(n => '<a href="#/' + (n[0] === 'home' ? '' : n[0]) + '" class="' + (cur === n[0] ? 'on' : '') + '"' + (cur === n[0] && ui.route.v !== 'guide' && ui.route.v !== 'settings' ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + n[1] + '</i>' + n[2] + (n[0] === 'review' && due ? '<b>' + Math.min(due, 99) + '<span class="sr-only"> due</span></b>' : '') + '</a>').join('') +
+    '<a class="xtra" href="#/guide"' + (ui.route.v === 'guide' ? ' aria-current="page"' : '') + '><i aria-hidden="true">🧭</i>Guide</a><a class="xtra" href="#/settings"' + (ui.route.v === 'settings' ? ' aria-current="page"' : '') + '><i aria-hidden="true">⚙️</i>Settings</a>';
 }
 const VIEWS = { home: viewHome, course: viewCourse, module: viewModule, lesson: viewLesson, alphabet: viewAlphabet, practice: viewPractice, flash: viewFlash, quiz: viewQuiz, build: viewBuild, review: viewReview, daily: viewDaily, progress: viewProgress, guide: viewGuide, settings: viewSettings, words: viewWords };
 function render() {
   const r = ui.route; let h;
   try { h = (VIEWS[r.v] || viewHome)(r.a, r.b); }
   catch (e) { console.error(e); h = '<div class="card"><h2>Something went wrong</h2><p class="mut">' + esc(e.message) + '</p><a class="btn primary" href="#/">Back to Home</a></div>'; }
-  $('#view').innerHTML = h; renderNav(); renderSheet();
+  $('#view').innerHTML = bgMark(h); renderNav(); renderSheet();
+  document.querySelectorAll('#view .tblw').forEach(w => { if (w.scrollWidth > w.clientWidth + 1) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Table, scrolls sideways'); } });
 }
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
@@ -6378,6 +6454,7 @@ function route() {
   if (ui.route.v === 'guide' && p[1] === 'voice') ui.route.a = 'voice';
   if (prev !== ui.route.v) { if (ui.sess && ui.sess.route === 'quiz' && ui.sess.done) ui.sess = null; if (ui.fc && ui.fc.done) ui.fc = null; if (ui.bld && ui.bld.done) ui.bld = null; if (ui.daily && ui.daily.step >= 6 && ui.route.v !== 'daily') ui.daily = null; }
   render();
+  { const h1 = $('#view h1'), base = 'Български · Bulgarian Handbook'; document.title = h1 && ui.route.v !== 'home' ? h1.textContent.replace(/^[^\p{L}\p{N}]+/u, '').trim() + ' · ' + base : base; if (booted && h1 && !$('#sheet').firstElementChild) focusEl(h1); booted = true; }
   if (ui.route.v === 'guide' && ui.route.a) { const el = document.getElementById('g-' + ui.route.a); if (el) { el.scrollIntoView(); return; } }
   scrollTop();
 }
@@ -6386,13 +6463,16 @@ function route() {
 document.addEventListener('click', e => {
   const t = $('#toast'); if (e.target === t && t.dataset.h) { location.hash = t.dataset.h; t.classList.remove('on'); return; }
   const el = e.target.closest('[data-a]'); if (!el) return;
-  const a = ACT[el.dataset.a]; if (a) a(el, e);
+  const a = ACT[el.dataset.a]; if (!a) return;
+  const key = focusKey(el), h0 = location.hash;
+  a(el, e);
+  if (location.hash === h0) restoreFocus(el.dataset.a, key);
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'fc') { e.preventDefault(); ACT.flip(); }
   if (e.key === 'Escape' && (ui.sheet || ui.vs || ui.cf)) { ui.sheet = ui.vs = ui.cf = null; renderSheet(); }
 });
-document.addEventListener('input', e => { if (e.target && e.target.id === 'q') { ui.q = e.target.value; const l = $('#plist'); if (l) l.innerHTML = wordsList(); } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'q') { ui.q = e.target.value; const l = $('#plist'); if (l) { l.innerHTML = bgMark(wordsList()); const pc = $('#pcount'), more = l.querySelector('p.center'), n = l.querySelectorAll('.row').length; if (pc) pc.textContent = more ? more.textContent : n ? n + (n === 1 ? ' match' : ' matches') : 'No matches'; } } });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el && el.id === 'bkin') { const f = el.files && el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => askConfirm('Replace the progress on this device with the progress in this file?', 'Restore', () => { try { importCode(String(r.result)); applyTheme(); toast('Progress restored ✓'); render(); } catch (err) { toast('That file didn’t work: ' + err.message); } }); r.readAsText(f); el.value = ''; return; }
@@ -6403,7 +6483,7 @@ document.addEventListener('change', e => {
   else if (k === 'theme') { S.set.theme = el.value; applyTheme(); save(); }
   else if (k.indexOf('set:') === 0) { S.set[k.slice(4)] = el.checked; save(); }
   else if (k.indexOf('nm:') === 0) { S.names[k.slice(3)] = el.value.trim(); save(); return; }
-  render();
+  const fk = focusKey(el); render(); const nf = fk && $(fk); if (nf) nf.focus();
 });
 
 /* ---------- start ---------- */
