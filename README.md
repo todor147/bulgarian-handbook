@@ -66,7 +66,8 @@ Changes outside `<script>` and `<style>` (for example the `<head>` tags) need no
 **Do not rename** these, or existing learners lose their saved progress: the localStorage key
 `bgHandbook.v1`, the IndexedDB database `bgHandbook` (version 1, store `kv`, key `state`) and the
 backup-code prefix `BGH1:`. New fields are fine; existing fields keep
-their names and types.
+their names and types. (Older builds also kept a copy of progress in `window.name` with the prefix `BGH:`;
+the app now only clears it, because other sites opened in the same tab can read `window.name`.)
 
 **Changing a lesson's Bulgarian text** gives that item a new id (ids are a hash of the Bulgarian). Before committing,
 compare the old and new file and add every removed id to `ID_MOVES` in `index.html` so learners keep their review history.
