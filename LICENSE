@@ -32,10 +32,13 @@ This repository contains two kinds of material under two different terms.
    Covers the educational content wherever it appears, including inside index.html: the lesson
    texts and explanations, vocabulary and phrase lists, English translations and pronunciation
    respellings, dialogues, exercises (quiz, gap-fill and sentence-builder items), tips, the
-   alphabet examples, and the app's name, icon (icons/, apple-touch-icon.png, favicon.ico) and
+   alphabet examples, and the app's icon (icons/, apple-touch-icon.png, favicon.ico) and
    social image (og-image.*).
 
    You may use the live course for your own learning and read the source on GitHub. You may not
    copy, republish, translate, adapt or redistribute the course content, in whole or in part,
    without written permission. The MIT licence in section 1 does not extend to this content.
+
+   If you fork the code, please do not use the name "Bulgarian Handbook" or the Б icon in a way
+   that suggests your fork is this app.
    For permission, contact the author through https://todors-portfolio.netlify.app/.

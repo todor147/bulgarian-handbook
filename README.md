@@ -26,7 +26,7 @@ pronunciation in a simple English respelling (for example *dob-RE dosh-LA*).
 
 ## Privacy
 
-- No account, no sign-up, no cookies, no analytics and no ads. The page makes no network requests after it loads.
+- No account, no sign-up, no cookies, no analytics and no ads. It loads nothing from other sites: its only requests go to this site itself (the page, its icons and the offline copy).
 - Your progress is saved **only in this browser on this device** (localStorage, with a second copy in IndexedDB).
   Clearing the browser's site data deletes it, and other devices and browsers do not see it.
 - To move your progress, open **Progress → Saving & backup**, save a backup file or copy the backup code,
@@ -64,8 +64,8 @@ If a hash is wrong, the page stays on "Loading…".
 Changes outside `<script>` and `<style>` (for example the `<head>` tags) need no new hash.
 
 **Do not rename** these, or existing learners lose their saved progress: the localStorage key
-`bgHandbook.v1`, the IndexedDB database `bgHandbook` (version 1, store `kv`, key `state`), the
-`window.name` prefix `BGH:` and the backup-code prefix `BGH1:`. New fields are fine; existing fields keep
+`bgHandbook.v1`, the IndexedDB database `bgHandbook` (version 1, store `kv`, key `state`) and the
+backup-code prefix `BGH1:`. New fields are fine; existing fields keep
 their names and types.
 
 **Changing a lesson's Bulgarian text** gives that item a new id (ids are a hash of the Bulgarian). Before committing,
@@ -92,6 +92,7 @@ Two licences apply (full text in [LICENSE](LICENSE)):
 
 - **Code: MIT.** The app shell, CSS, JavaScript logic, `sw.js`, `manifest.webmanifest`, `netlify.toml` and `tools/`.
 - **Course content: © 2026 Todor Aleksandrov, all rights reserved.** The lessons, vocabulary and phrase lists,
-  translations and respellings, dialogues, exercises, tips, and the app's name, icons and social image, including
+  translations and respellings, dialogues, exercises, tips, and the app's icons and social image, including
   where they appear inside `index.html`. You can learn from the live site and read the source, but please do not copy,
-  republish or adapt the content without permission.
+  republish or adapt the content without permission. If you fork the code, please do not use the name "Bulgarian
+  Handbook" or the Б icon in a way that suggests your fork is this app.
