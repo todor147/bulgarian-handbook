@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Social preview for the Bulgarian Handbook (1200x630). Colours are the app's own light-theme tokens:
+       paper #F1F6F3, card #FFFFFF, line #D7E3DC, ink #1B2A2D, slate #587074, pine #1D6B52, pine-d #14503D,
+       pine-m #DCEEE5, rose #C93D66, marigold dot #E1A12E. The band is the hero's folk-embroidery band (.band),
+       drawn at 2x. The Б mark is the app icon, drawn as a path so no font is needed for it.
+       Text uses the app's font stack; render on Windows (Segoe UI) or macOS so Cyrillic shapes match the app. -->
+  <defs>
+    <pattern id="band" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M12 0l12 12-12 12L0 12z" fill="#C93D66"/>
+      <path d="M36 0l12 12-12 12-12-12z" fill="#1D6B52"/>
+      <circle cx="24" cy="12" r="3.2" fill="#E1A12E"/>
+    </pattern>
+    <clipPath id="cardclip"><rect x="60" y="56" width="1080" height="518" rx="48"/></clipPath>
+  </defs>
+  <rect width="1200" height="630" fill="#F1F6F3"/>
+  <rect x="60" y="56" width="1080" height="518" rx="48" fill="#FFFFFF" stroke="#D7E3DC" stroke-width="2"/>
+  <rect x="60" y="56" width="1080" height="24" fill="url(#band)" clip-path="url(#cardclip)"/>
+
+  <!-- app icon (same drawing as the apple-touch-icon), 200px -->
+  <g transform="translate(130 150) scale(1.1111)">
+    <clipPath id="ic"><rect width="180" height="180" rx="40"/></clipPath>
+    <g clip-path="url(#ic)">
+      <rect width="180" height="180" fill="#1D6B52"/>
+      <path fill="#FFFFFF" fill-rule="evenodd" d="M57 32H120V46H79V65H100C116 65 125.5 75 125.5 89C125.5 103 116 113 100 113H57ZM79 79.5H97C102 79.5 104.5 83.5 104.5 89C104.5 94.5 102 98.5 97 98.5H79Z"/>
+      <rect y="150" width="180" height="30" fill="#C93D66"/>
+      <path fill="#F1F6F3" d="M9.5 151.5L17.5 165L9.5 178.5L1.5 165ZM27.5 151.5L35.5 165L27.5 178.5L19.5 165ZM45.5 151.5L53.5 165L45.5 178.5L37.5 165ZM63.5 151.5L71.5 165L63.5 178.5L55.5 165ZM81.5 151.5L89.5 165L81.5 178.5L73.5 165ZM99.5 151.5L107.5 165L99.5 178.5L91.5 165ZM117.5 151.5L125.5 165L117.5 178.5L109.5 165ZM135.5 151.5L143.5 165L135.5 178.5L127.5 165ZM153.5 151.5L161.5 165L153.5 178.5L145.5 165ZM171.5 151.5L179.5 165L171.5 178.5L163.5 165Z"/>
+    </g>
+  </g>
+
+  <g font-family="'Segoe UI', -apple-system, 'SF Pro Text', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="378" y="232" font-size="104" font-weight="800" fill="#1B2A2D" letter-spacing="-1">Български</text>
+    <text x="382" y="300" font-size="50" font-weight="700" fill="#1D6B52">Bulgarian Handbook</text>
+    <text x="382" y="352" font-size="30" fill="#587074">A free Bulgarian course for English speakers</text>
+
+    <g font-size="26" font-weight="600" fill="#14503D">
+      <rect x="130" y="420" width="222" height="52" rx="26" fill="#DCEEE5"/><text x="241" y="455" text-anchor="middle">Alphabet trainer</text>
+      <rect x="366" y="420" width="176" height="52" rx="26" fill="#DCEEE5"/><text x="454" y="455" text-anchor="middle">165 lessons</text>
+      <rect x="556" y="420" width="286" height="52" rx="26" fill="#DCEEE5"/><text x="699" y="455" text-anchor="middle">Quizzes &amp; flashcards</text>
+      <rect x="856" y="420" width="200" height="52" rx="26" fill="#FAE3EA"/><text x="956" y="455" text-anchor="middle" fill="#A3304F">Spaced review</text>
+    </g>
+    <text x="130" y="530" font-size="26" fill="#587074">bulgarian-handbook.netlify.app</text>
+    <text x="1070" y="530" font-size="26" fill="#587074" text-anchor="end">Progress stays on your device</text>
+  </g>
+</svg>
