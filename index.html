@@ -285,6 +285,21 @@ function deepMerge(a, b) {
   });
   return a;
 }
+/* items whose Bulgarian text was corrected get a new id; carry their review progress over (old key is kept) */
+const ID_MOVES = {
+  'm4l7.fcz3e1': 'm4l7.1hst3op',
+  'm4l11.19b9l4p': 'm4l11.1fwu7p5',
+  'm6l9.19agah': 'm6l9.1tx4uda',
+  'm7l4.158vlyd': 'm7l4.gyl6rk',
+  'm11l2.1iazygb': 'm11l2.jbkw2z',
+  'm11l7.1r5c9fa': 'm11l7.dqgewb',
+  'm12l3.txb5d9': 'm12l3.124zyct',
+  'm12l3.1spa10l': 'm12l3.zu64xx'
+};
+function applyIdMoves(st) {
+  if (st && st.srs && typeof st.srs === 'object') Object.keys(ID_MOVES).forEach(o => { const n = ID_MOVES[o]; if (st.srs[o] && !st.srs[n]) st.srs[n] = st.srs[o]; });
+  return st;
+}
 let idbReady = false;
 const IDB = {
   open(cb) {
@@ -309,10 +324,10 @@ function loadState() {
   try {
     localStorage.setItem('__bgtest', '1'); localStorage.removeItem('__bgtest'); storageOK = true;
     const raw = localStorage.getItem(SKEY);
-    if (raw) S = deepMerge(defaultState(), JSON.parse(raw));
+    if (raw) S = applyIdMoves(deepMerge(defaultState(), JSON.parse(raw)));
   } catch (e) { storageOK = false; }
   if (!storageOK) {
-    try { if (typeof window !== 'undefined' && String(window.name).indexOf('BGH:') === 0) S = deepMerge(defaultState(), JSON.parse(window.name.slice(4))); } catch (e) { }
+    try { if (typeof window !== 'undefined' && String(window.name).indexOf('BGH:') === 0) S = applyIdMoves(deepMerge(defaultState(), JSON.parse(window.name.slice(4)))); } catch (e) { }
   }
 }
 function save() {
@@ -330,7 +345,7 @@ function restoreFromIDB(done) {
     try {
       const o = JSON.parse(raw);
       if (o && o.v && (o.saved || 0) > (S.saved || 0)) {
-        S = deepMerge(defaultState(), o);
+        S = applyIdMoves(deepMerge(defaultState(), o));
         try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { }
         done(true); return;
       }
@@ -548,7 +563,7 @@ function qBg2En(it) {
   const o = shuffle([it].concat(distractors(it, 3)));
   return { kind: 'bg2en', cat: 'vocab', item: it.id, label: 'What does this mean?', bigBg: it.bg, bigP: it.pr, say: it.bg, opts: o.map(x => ({ t: x.en, ok: x.id === it.id })), reveal: revealOf(it) };
 }
-const CONF = [['sht', 'sh'], ['sh', 'ch'], ['ch', 'sh'], ['zh', 'z'], ['z', 'zh'], ['kh', 'k'], ['ts', 'ch'], ['uh', 'a'], ['a', 'uh'], ['ee', 'e'], ['e', 'ee'], ['oo', 'o'], ['o', 'oo'], ['ya', 'a'], ['yu', 'oo']];
+const CONF = [['sht', 'sh'], ['sh', 'ch'], ['ch', 'sh'], ['zh', 'z'], ['z', 'zh'], ['kh', 'k'], ['ts', 'ch'], ['uh', 'a'], ['a', 'uh'], ['ee', 'e'], ['e', 'ee'], ['oo', 'o'], ['o', 'oo'], ['ya', 'a'], ['yoo', 'oo']];
 function mutatePron(pr) {
   const parts = pr.split(/([ \-]+)/); const out = [];
   const up = parts.map(x => /[A-Z]/.test(x) && x === x.toUpperCase());
@@ -708,17 +723,17 @@ function importCode(code) {
   else throw new Error('That does not look like a backup.');
   const o = JSON.parse(j);
   if (!o || typeof o !== 'object' || !o.v) throw new Error('Backup code is damaged.');
-  S = deepMerge(defaultState(), o); save(); return true;
+  S = applyIdMoves(deepMerge(defaultState(), o)); save(); return true;
 }
 
 ;
 /* ================= MODULE 1 — Alphabet & pronunciation ================= */
 addLetters(`
-А|а|a|like “a” in “father”, but shorter|автобус|af-TO-boos|bus|Say it short and clear, never “ay”.|1
+А|а|a|like “a” in “father”, but shorter|автобус|af-to-BOOS|bus|Say it short and clear, never “ay”.|1
 Е|е|e|like “e” in “bed”|метро|me-TRO|metro|Never “ee” and never “ay”.|1
 К|к|k|like “k” in “kit”, with no puff of air|кафе|ka-FE|coffee, café|Same shape as English K.|1
 М|м|m|like “m” in “mum”|мама|MA-ma|mum|Same as English M.|1
-О|о|o|like “o” in “more”, short and pure|око|O-ko|eye|No “oh-w” glide: keep your mouth still.|1
+О|о|o|like “o” in “more”, short and pure|око|o-KO|eye|No “oh-w” glide: keep your mouth still.|1
 Т|т|t|like “t” in “top”, with no puff of air|такси|tak-SEE|taxi|Same shape as English T.|1
 В|в|v|like “v” in “van”|вино|vee-NO|wine|Looks like B, sounds like V!|2
 Н|н|n|like “n” in “no”|нос|NOS|nose|Looks like H, sounds like N!|2
@@ -726,7 +741,7 @@ addLetters(`
 С|с|s|like “s” in “sun”|сок|SOK|juice|Looks like C, always sounds like S.|2
 У|у|oo|like “oo” in “moon”, but shorter|улица|OO-lee-tsa|street|Looks like Y, sounds like OO!|2
 Х|х|kh|like “ch” in Scottish “loch”: a rough, breathy sound|хотел|kho-TEL|hotel|Looks like X, sounds like KH!|2
-Б|б|b|like “b” in “bed”|бира|BEE-ra|beer|Think of a B with its top bar cut off.|3
+Б|б|b|like “b” in “bed”|бира|BEE-ra|beer|Think of a B whose top loop has been opened out into a flat bar.|3
 Г|г|g|like “g” in “go”, always hard|гара|GA-ra|station|Never soft like “giant”.|3
 Д|д|d|like “d” in “day”|душ|DOOSH|shower|It looks like a little house with a floor.|3
 З|з|z|like “z” in “zoo”|зебра|ZE-bra|zebra|Looks like the number 3.|3
@@ -759,7 +774,7 @@ addLesson({
   intro: P('Bulgarian is written in the **Cyrillic alphabet**: 30 letters. The good news: spelling is almost completely **phonetic**. Every letter has one main sound and you pronounce every letter. No silent letters, no “though / through / tough” chaos.') +
     P('Many letters look like English ones; some look familiar but sound different (В is V!). In the next five lessons you’ll meet all 30 in small groups.') +
     H('How we show pronunciation') +
-    P('Every word comes with a respelling in English-friendly letters. The **stressed syllable is in CAPITALS**: [[Здравей|ZDRA-vey]]. Syllables are split with hyphens.') +
+    P('Every word comes with a respelling in English-friendly letters. The **stressed syllable is in CAPITALS**: [[Здравей|zdra-VEY]]. Syllables are split with hyphens.') +
     TBL(['Respelling', 'Sounds like', 'Letter'], [
       ['**a**', '“a” in father (short)', 'А'], ['**e**', '“e” in bed', 'Е'], ['**ee**', '“ee” in see (short)', 'И'],
       ['**o**', '“o” in more (pure)', 'О'], ['**oo**', '“oo” in moon (short)', 'У'], ['**uh**', '“u” in but / “a” in about', 'Ъ'],
@@ -794,8 +809,8 @@ addLesson({
   items: `
 сок|SOK|juice
 нос|NOS|nose
-море|MO-re|sea
-ухо|OO-kho|ear
+море|mo-RE|sea
+ухо|oo-KHO|ear
 метро|me-TRO|metro, subway
 рано|RA-no|early
 стоп|STOP|stop
@@ -878,17 +893,17 @@ addLesson({
 такси|tak-SEE|taxi
 хотел|kho-TEL|hotel
 ресторант|res-to-RANT|restaurant
-паспорт|PAS-port|passport
+паспорт|pas-PORT|passport
 телефон|te-le-FON|telephone, phone
 компютър|kom-PYOO-tuhr|computer
 музика|MOO-zee-ka|music
 парк|PARK|park
-кино|kee-NO|cinema
+кино|KEE-no|cinema
 театър|te-A-tuhr|theatre
 супа|SOO-pa|soup
 салата|sa-LA-ta|salad
 билет|bee-LET|ticket
-автобус|af-TO-boos|bus
+автобус|af-to-BOOS|bus
 летище|le-TEE-shte|airport
 аптека|ap-TE-ka|pharmacy
 поща|PO-shta|post office
@@ -923,11 +938,11 @@ addLesson({
       'An English “r”. Bulgarian **р** is a quick tap or roll with the tongue tip.'
     ]) +
     H('5. Lazy vowels (you’ll hear it, don’t copy it yet)') +
-    P('In fast speech, unstressed vowels weaken: **а** can sound like **ъ**, **о** like **у**, **е** like **и**. Eastern speakers do it even more. At first just say every vowel clearly. You will be understood, and your ear will adapt.') +
+    P('In fast speech, unstressed vowels weaken: **а** can sound like **ъ** and **о** like **у**; eastern speakers also turn **е** into **и**. At first just say every vowel clearly. You will be understood, and your ear will adapt.') +
     NOTE('Use the **Listen: which word?** drill in Practice → Pronunciation pairs to train your ear on the trickiest contrasts.', '🎧'),
   items: `
 град|GRAT|city, town|w|д → т at the end of a word.
-хляб|KHLYAP|bread|w|б → п at the end. Cluster: кхл-.
+хляб|KHLYAP|bread|w|б → п at the end. Cluster: хл- (KHL-).
 сняг|SNYAK|snow|w|г → к at the end.
 любов|lyoo-BOF|love|w|в → ф at the end.
 всичко|FSEECH-ko|everything|w|в → ф before с.
@@ -945,8 +960,8 @@ addLesson({
     TIP('When in doubt, use the formal form. Nobody is offended by being treated politely, and Bulgarians will often say “можеш да ми говориш на ти” (“you can use ти with me”) when it’s time to relax.') +
     NOTE('Bulgarians greet people on entering shops, waiting rooms and lifts. A quick [[Добър ден|DO-buhr DEN]] is normal and expected.'),
   items: `
-Здравей|ZDRA-vey|Hello (to one friend or child)|inf
-Здравейте|ZDRA-vey-te|Hello (formal, or to several people)|for
+Здравей|zdra-VEY|Hello (to one friend or child)|inf
+Здравейте|zdra-VEY-te|Hello (formal, or to several people)|for
 Добро утро|dob-RO OO-tro|Good morning||Until about 10–11 am.
 Добър ден|DO-buhr DEN|Good day, good afternoon||Safe with anyone, from late morning until evening.
 Добър вечер|DO-buhr VE-cher|Good evening||From around 6 pm.
@@ -995,7 +1010,7 @@ addLesson({
   gq: `
 Как ___? (to a friend)|KAK see|How are you?|си|сте,съм,е|Ти goes with си. Вие goes with сте.|form
 Как ___? (formal)|KAK ste|How are you? (formal)|сте|си,съм,са|Вие (formal “you”) goes with сте.|form
-Добре ___, благодаря.|dob-RE suhm, bla-go-da-RYA|I’m fine, thank you.|съм|си,е,сме|Съм = “I am”. Add it after the adjective to say how you are.|form
+Добре ___, благодаря.|dob-RE suhm, bla-go-da-RYA|I’m fine, thank you.|съм|си,е,сме|Съм = “I am”. Add it after добре (or another “how” word) to say how you are.|form
 `,
   bq: `
 I’m fine, thank you.|Добре съм, благодаря.|dob-RE suhm, bla-go-da-RYA|The pieces can swap: both orders are natural.|Благодаря, добре съм.
@@ -1081,7 +1096,7 @@ addLesson({
 Помощ!|PO-mosht|Help!
 Имам нужда от помощ.|EE-mam NOOZH-da ot PO-mosht|I need help.
 Загубих се.|za-GOO-beekh se|I’m lost.
-Загубих паспорта си.|za-GOO-beekh PAS-por-ta see|I’ve lost my passport.
+Загубих паспорта си.|za-GOO-beekh pas-POR-ta see|I’ve lost my passport.
 Трябва ми лекар.|TRYAB-va mee LE-kar|I need a doctor.
 Къде е най-близката аптека?|kuh-DE e nay-BLEES-ka-ta ap-TE-ka|Where is the nearest pharmacy?
 Спешно е.|SPESH-no e|It’s urgent.
@@ -1258,7 +1273,7 @@ addLesson({
 Имам резервация.|EE-mam re-zer-VA-tsee-ya|I have a reservation.
 Менюто, моля.|me-NYOO-to MO-lya|The menu, please.
 Какво препоръчвате?|kak-VO pre-po-RUHCH-va-te|What do you recommend? (formal)|for
-Бих искала …|beekh ees-KA-la|I would like … (said by a woman)|fem|Man: Бих искал.
+Бих искала …|beekh EES-ka-la|I would like … (said by a woman)|fem|Man: Бих искал.
 Ще взема …|shte VZE-ma|I’ll have … / I’ll take …
 Една бира, моля.|ed-NA BEE-ra MO-lya|One beer, please.
 Без месо|bez me-SO|Without meat
@@ -1273,13 +1288,13 @@ addLesson({
 `,
   gq: `
 ___ за двама, моля.|MA-sa za DVA-ma MO-lya|A table for two, please.|Маса|Менюто,Сметката,Вода|Маса = table.|cloze
-Бих ___ вода. (a woman)|beekh ees-KA-la vo-DA|I would like water.|искала|искам,искаш,иска|A woman says “бих искала”. A man says “бих искал”.|form
+Бих ___ вода. (a woman)|beekh EES-ka-la vo-DA|I would like water.|искала|искам,искаш,иска|A woman says “бих искала”. A man says “бих искал”.|form
 Много е ___! (tasty)|MNO-go e FKOOS-no|It’s very tasty!|вкусно|вкусен,вкусна,вкусни|With “е” (it is) and no noun, Bulgarian uses the neuter form: вкусно.|form
 `,
   bq: `
 A table for two, please.|Маса за двама, моля.|MA-sa za DVA-ma MO-lya|“Моля” can sit at the start or the end.|Моля, маса за двама.
 The bill, please.|Сметката, моля.|SMET-ka-ta MO-lya|The -та ending means “the” (feminine): сметка → сметката.|Моля, сметката.
-I would like a beer. (woman)|Бих искала бира.|beekh ees-KA-la BEE-ra|
+I would like a beer. (woman)|Бих искала бира.|beekh EES-ka-la BEE-ra|
 `
 });
 
@@ -1327,7 +1342,7 @@ addLesson({
 Само разглеждам, благодаря.|SA-mo raz-GLEZH-dam bla-go-da-RYA|I’m just looking, thanks.
 Ще го взема.|shte go VZE-ma|I’ll take it.
 Скъпо е.|SKUH-po e|It’s expensive.
-Евтино е.|ef-TEE-no e|It’s cheap.
+Евтино е.|EF-tee-no e|It’s cheap.
 Има ли намаление?|EE-ma lee na-ma-LE-nee-e|Is there a discount?
 Къде мога да намеря …?|kuh-DE MO-ga da na-ME-rya|Where can I find …?
 Къде е касата?|kuh-DE e KA-sa-ta|Where is the checkout?
@@ -1370,8 +1385,8 @@ addLesson({
 Спирка|SPEER-ka|Bus stop|w
 Автогара|af-to-GA-ra|Bus station|w
 На колко минути е?|na KOL-ko mee-NOO-tee e|How many minutes away is it?
-Пеша|PE-sha|On foot|w
-Може ли да ми покажете на картата?|MO-zhe lee da mee po-ka-ZHE-te na KAR-ta-ta|Can you show me on the map? (formal)|for
+Пеша|pe-SHA|On foot|w
+Може ли да ми покажете на картата?|MO-zhe lee da mee po-KA-zhe-te na KAR-ta-ta|Can you show me on the map? (formal)|for
 `,
   gq: `
 Как да ___ до центъра?|kak da STEEG-na do TSEN-tuh-ra|How do I get to the centre?|стигна|стигнеш,стигнат,стигнем|“Да стигна” = “(for me) to arrive”.|form
@@ -1390,11 +1405,11 @@ addLesson({
   items: `
 Един билет до …, моля.|e-DEEN bee-LET do MO-lya|One ticket to …, please.
 Колко струва билетът?|KOL-ko STROO-va bee-LE-tuht|How much is the ticket?
-Кога тръгва следващият автобус?|ko-GA TRUHG-va SLED-vash-tee-yat af-TO-boos|When does the next bus leave?
-Кой автобус отива до …?|KOY af-TO-boos o-TEE-va do|Which bus goes to …?
+Кога тръгва следващият автобус?|ko-GA TRUHG-va SLED-vash-tee-yat af-to-BOOS|When does the next bus leave?
+Кой автобус отива до …?|KOY af-to-BOOS o-TEE-va do|Which bus goes to …?
 От кой перон?|ot KOY pe-RON|From which platform?
 Влакът закъснява.|VLA-kuht za-kuhs-NYA-va|The train is late.
-Пропуснах автобуса.|pro-POOS-nakh af-TO-boo-sa|I missed the bus.
+Пропуснах автобуса.|pro-POOS-nakh af-to-BOO-sa|I missed the bus.
 Слизам на следващата спирка.|SLEE-zam na SLED-vash-ta-ta SPEER-ka|I’m getting off at the next stop.
 Свободно ли е мястото?|svo-BOD-no lee e MYAS-to-to|Is this seat free?
 Обратен билет|o-BRA-ten bee-LET|Return ticket
@@ -1409,7 +1424,7 @@ ___ закъснява.|VLA-kuht za-kuhs-NYA-va|The train is late.|Влакът|
   bq: `
 One ticket, please.|Един билет, моля.|e-DEEN bee-LET MO-lya|Билет is masculine, so един (not едно).
 The train is late.|Влакът закъснява.|VLA-kuht za-kuhs-NYA-va|
-I missed the bus.|Пропуснах автобуса.|pro-POOS-nakh af-TO-boo-sa|-ах is the “I” ending in the simple past.
+I missed the bus.|Пропуснах автобуса.|pro-POOS-nakh af-to-BOO-sa|-ах is the “I” ending in the simple past.
 `
 });
 
@@ -1423,7 +1438,7 @@ addLesson({
 Имам резервация на името на …|EE-mam re-zer-VA-tsee-ya na EE-me-to na|I have a reservation in the name of …
 Стая за двама|STA-ya za DVA-ma|A room for two
 С изглед към планината|s EEZ-glet kuhm pla-nee-NA-ta|With a view of the mountains
-Закуската включена ли е?|za-KOOS-ka-ta fklyoo-CHE-na lee e|Is breakfast included?
+Закуската включена ли е?|za-KOOS-ka-ta FKLYOO-che-na lee e|Is breakfast included?
 В колко часа е закуската?|f KOL-ko cha-SA e za-KOOS-ka-ta|What time is breakfast?
 Ключът за стаята|KLYOO-chuht za STA-ya-ta|The room key
 Каква е паролата за интернет?|ka-KVA e pa-RO-la-ta za een-ter-NET|What’s the internet password?
@@ -1442,7 +1457,7 @@ addLesson({
 `,
   bq: `
 A room for two.|Стая за двама.|STA-ya za DVA-ma|
-Is breakfast included?|Закуската включена ли е?|za-KOOS-ka-ta fklyoo-CHE-na lee e|Ли sits right after the word you’re asking about.|Включена ли е закуската?
+Is breakfast included?|Закуската включена ли е?|za-KOOS-ka-ta FKLYOO-che-na lee e|Ли sits right after the word you’re asking about.|Включена ли е закуската?
 `
 });
 
@@ -1458,7 +1473,7 @@ addLesson({
 С какво се занимаваш?|s kak-VO se za-nee-MA-vash|What do you do? (lit. what are you busy with?)|inf
 Колко е хубаво тук!|KOL-ko e KHOO-ba-vo TOOK|How lovely it is here!
 Много е красиво.|MNO-go e kra-SEE-vo|It’s very beautiful.
-Ти от тук ли си?|tee ot TOOK lee see|Are you from here?|inf
+Ти оттук ли си?|tee ot-TOOK lee see|Are you from here?|inf
 Говориш много добре!|go-vo-REESH MNO-go dob-RE|You speak very well!|inf
 Благодаря, още уча.|bla-go-da-RYA, O-shte OO-cha|Thanks, I’m still learning.
 Беше ми приятно.|BE-she mee pree-YAT-no|It was nice (meeting you).
@@ -1478,7 +1493,7 @@ Thanks, I’m still learning.|Благодаря, още уча.|bla-go-da-RYA, 
 addLesson({
   id: 'm4l8', mod: 4, level: 'A2', min: 12, ic: '📅', title: 'Making plans',
   intro: P('Invitations use **Искаш ли да …?** (“Do you want to …?”) followed by **да** + verb: **Искаш ли да пием кафе?** Agree with **Добре, става** (“OK, deal”) or decline politely with **Съжалявам, не мога.**') +
-    WARN('Adjectives agree with the speaker. A woman is asked **Свободна ли си?**, a man **Свободен ли си?** This app uses the feminine.'),
+    WARN('Adjectives agree with the person they describe. Ask a woman **Свободна ли си?** and a man **Свободен ли си?** This app uses the feminine.'),
   items: `
 Свободна ли си в събота?|svo-BOD-na lee see f SUH-bo-ta|Are you free on Saturday? (to a woman)|inf|To a man: Свободен ли си?
 Искаш ли да пием кафе?|EES-kash lee da PEE-em ka-FE|Would you like to have a coffee?|inf
@@ -1494,7 +1509,7 @@ addLesson({
 Закъснявам малко.|za-kuhs-NYA-vam MAL-ko|I’m running a little late.
 Днес|DNES|Today|w
 Утре|OO-tre|Tomorrow|w
-Вчера|fche-RA|Yesterday|w
+Вчера|FCHE-ra|Yesterday|w
 Тази вечер|TA-zee VE-cher|Tonight, this evening
 `,
   gq: `
@@ -1542,7 +1557,7 @@ It will snow tomorrow.|Утре ще вали сняг.|OO-tre shte va-LEE SNYAK
 
 addLesson({
   id: 'm4l10', mod: 4, level: 'A2', min: 12, ic: '🎨', title: 'Hobbies and interests',
-  intro: P('The key pattern is **Обичам да …** (“I like to …”): **да** + a verb that ends in **-м** when it’s “I”: **Обичам да чета.** Ask back: **А ти? Какво обичаш да правиш?**') +
+  intro: P('The key pattern is **Обичам да …** (“I like to …”): **да** + the verb in its “I” form (**-а / -я** or **-м**): **Обичам да чета.** **Обичам да плувам.** Ask back: **А ти? Какво обичаш да правиш?**') +
     TIP('Have a passion? Say it! Swap in your own: **Тренирам таекуондо** (I train taekwondo) or **Имам черен колан** (I have a black belt) are great conversation starters with Bulgarians.'),
   items: `
 Какво обичаш да правиш?|kak-VO o-BEE-chash da PRA-veesh|What do you like to do?|inf
@@ -1587,7 +1602,7 @@ addLesson({
 Греяно вино|GRE-ya-no vee-NO|Mulled wine
 Чай с мед|CHAY s MET|Tea with honey
 Минерална баня|mee-ne-RAL-na BA-nya|Mineral bath, thermal pool
-СПА център|SPA TSEN-tuhr|Spa centre
+Спа център|SPA TSEN-tuhr|Spa centre
 Басейн|ba-SEYN|Swimming pool|w
 Масаж|ma-SASH|Massage|w
 Сауна|SA-oo-na|Sauna|w
@@ -1618,7 +1633,7 @@ addLesson({
       ['I', '[[аз|AS]]', ''], ['you (one person you know)', '[[ти|TEE]]', 'informal'], ['he', '[[той|TOY]]', ''], ['she', '[[тя|TYA]]', ''], ['it', '[[то|TO]]', 'for neuter nouns'],
       ['we', '[[ние|NEE-e]]', ''], ['you (formal / several people)', '[[вие|VEE-e]]', 'polite singular too'], ['they', '[[те|TE]]', '']
     ]) +
-    TIP('**Ти or вие?** Use **вие** with strangers, elders, officials and customers. Use **ти** with friends, family, children and people your age who use it with you. In doubt, start with вие.'),
+    TIP('**Ти or вие?** Use **вие** with strangers, elders, officials and customers. Use **ти** with friends, family, children and people your age who use it with you. When in doubt, start with вие.'),
   items: `
 аз|AS|I|w
 ти|TEE|you (one person you know)|inf,w
@@ -1632,7 +1647,7 @@ addLesson({
   gq: `
 ___ съм от Ирландия. (I)|as suhm ot eer-LAN-dee-ya|I’m from Ireland.|Аз|Ти,Той,Тя|Съм goes with аз. Each pronoun has its own form of “to be”.|form
 ___ е висок. (he)|TOY e vee-SOK|He is tall.|Той|Тя,Ние,Те|Висок (tall) is the masculine form, so the subject is той.|form
-___ сте много мили. (you, formal)|VEE-e ste MNO-go MEE-lee|You are very kind.|Вие|Ти,Те,Той|Сте goes with вие.|form
+___ сте много мили. (you, plural)|VEE-e ste MNO-go MEE-lee|You are very kind.|Вие|Ти,Те,Той|Сте goes with вие.|form
 `,
   bq: `
 He is tall.|Той е висок.|TOY e vee-SOK|Е (“is”) goes with той, тя and то.
@@ -1725,7 +1740,7 @@ addLesson({
       ['neuter', '[[село|se-LO]]', '[[селото|se-LO-to]] (-то)'],
       ['plural', '[[маси|MA-see]]', '[[масите|MA-see-te]] (-те)']
     ]) +
-    P('**Masculine nouns have two “the” forms**: the long one (-ът / -ят) when the noun is the **subject** ([[Автобусът е тук|af-TO-boo-suht e TOOK]]) and the short one (-а / -я) in other positions ([[Виждам автобуса|VEEZH-dam af-TO-boo-sa]]). In everyday speech many people blur this, but this is the standard rule.') +
+    P('**Masculine nouns have two “the” forms**: the long one (-ът / -ят) when the noun is the **subject** ([[Автобусът е тук|af-to-BOO-suht e TOOK]]) and the short one (-а / -я) in other positions ([[Виждам автобуса|VEEZH-dam af-to-BOO-sa]]). In everyday speech many people blur this, but this is the standard rule.') +
     TIP('Words ending in **-й** (чай, музей) and **-тел** (приятел, учител) take **-ят**: [[чаят|CHA-yat]], [[приятелят|pree-YA-te-lyat]].'),
   items: `
 Масата е голяма.|MA-sa-ta e go-LYA-ma|The table is big.
@@ -1733,19 +1748,19 @@ addLesson({
 Къде е книгата?|kuh-DE e KNEE-ga-ta|Where is the book?
 Селото е малко.|se-LO-to e MAL-ko|The village is small.
 Момичето е мило.|mo-MEE-che-to e MEE-lo|The girl is kind.
-Автобусът е тук.|af-TO-boo-suht e TOOK|The bus is here.
-Виждам автобуса.|VEEZH-dam af-TO-boo-sa|I see the bus.
+Автобусът е тук.|af-to-BOO-suht e TOOK|The bus is here.
+Виждам автобуса.|VEEZH-dam af-to-BOO-sa|I see the bus.
 Чаят е горещ.|CHA-yat e go-RESHT|The tea is hot.
 Музеят е затворен.|moo-ZE-yat e zat-VO-ren|The museum is closed.
 `,
   gq: `
 Къде е ___? (the book)|kuh-DE e KNEE-ga-ta|Where is the book?|книгата|книгът,книгото,книгите|Feminine nouns take -та: книга → книгата.|form
 ___ е горещ. (the tea)|CHA-yat e go-RESHT|The tea is hot.|Чаят|Чаът,Чаето,Чаята|Words ending in -й take -ят: чай → чаят.|form
-___ е тук. (the bus)|af-TO-boo-suht e TOOK|The bus is here.|Автобусът|Автобуса,Автобусите,Автобусата|As the subject, a masculine noun takes the long article -ът.|form
+___ е тук. (the bus)|af-to-BOO-suht e TOOK|The bus is here.|Автобусът|Автобуса,Автобусите,Автобусата|As the subject, a masculine noun takes the long article -ът.|form
 `,
   bq: `
 The table is big.|Масата е голяма.|MA-sa-ta e go-LYA-ma|-та = “the” for feminine nouns.
-The bus is here.|Автобусът е тук.|af-TO-boo-suht e TOOK|-ът = “the” for a masculine subject.
+The bus is here.|Автобусът е тук.|af-to-BOO-suht e TOOK|-ът = “the” for a masculine subject.
 `
 });
 
@@ -1758,7 +1773,7 @@ addLesson({
       ['neuter', '**-о → -а**, **-е → -ета**', '[[село|se-LO]] → [[села|se-LA]], [[кафе|ka-FE]] → [[кафета|ka-FE-ta]]']
     ]) +
     P('Irregular ones you will use at once: [[човек|cho-VEK]] → [[хора|KHO-ra]] (people) and [[дете|de-TE]] → [[деца|de-TSA]] (children).') +
-    P('The plural “the” is **-те** ([[масите|MA-see-te]]) or **-та** for plurals ending in -а ([[децата|de-TSA-ta]], [[селата|se-LA-ta]]).'),
+    P('The plural “the” is **-те** ([[масите|MA-see-te]]) or **-та** for plurals ending in -а ([[децата|de-tsa-TA]], [[селата|se-LA-ta]]).'),
   items: `
 столове|STO-lo-ve|chairs|w
 маси|MA-see|tables|w
@@ -1770,16 +1785,16 @@ addLesson({
 приятели|pree-YA-te-lee|friends|w
 Две кафета, моля.|DVE ka-FE-ta MO-lya|Two coffees, please.
 Три бири, моля.|TREE BEE-ree MO-lya|Three beers, please.
-Къде са децата?|kuh-DE sa de-TSA-ta|Where are the children?
+Къде са децата?|kuh-DE sa de-tsa-TA|Where are the children?
 `,
   gq: `
 Две ___, моля. (coffees)|DVE ka-FE-ta MO-lya|Two coffees, please.|кафета|кафе,кафи,кафове|Neuter nouns ending in -е make the plural with -ета.|form
 Две ___. (women)|DVE zhe-NEE|Two women.|жени|жена,жене,жените|Feminine -а becomes -и in the plural.|form
-Къде са ___? (the children)|kuh-DE sa de-TSA-ta|Where are the children?|децата|дете,деца,детето|Деца is the plural of дете, and -та makes it “the”.|form
+Къде са ___? (the children)|kuh-DE sa de-tsa-TA|Where are the children?|децата|дете,деца,детето|Деца is the plural of дете, and -та makes it “the”.|form
 `,
   bq: `
 Two coffees, please.|Две кафета, моля.|DVE ka-FE-ta MO-lya|Две is the feminine/neuter “two”.
-Where are the children?|Къде са децата?|kuh-DE sa de-TSA-ta|Са (“are”) goes with plurals.
+Where are the children?|Къде са децата?|kuh-DE sa de-tsa-TA|Са (“are”) goes with plurals.
 `
 });
 
@@ -1904,25 +1919,25 @@ addLesson({
     NOTE('To say you **have been** somewhere, Bulgarian uses another past form: **била съм** (a woman) / **бил съм** (a man) + place: [[Била съм в България|bee-LA suhm f buhl-GA-ree-ya]].') +
     P('Bulgarian also has an imperfect tense for habits and descriptions in the past. You’ll meet it in real life; for now, the forms above are enough for A2.'),
   items: `
-Вчера бях в София.|fche-RA BYAKH f SO-fee-ya|Yesterday I was in Sofia.
+Вчера бях в София.|FCHE-ra BYAKH f SO-fee-ya|Yesterday I was in Sofia.
 Бяхме в ресторант.|BYAKH-me v res-to-RANT|We were at a restaurant.
-Ходих на кино.|KHO-deekh na kee-NO|I went to the cinema.
+Ходих на кино.|KHO-deekh na KEE-no|I went to the cinema.
 Ядох баница.|YA-dokh BA-nee-tsa|I ate banitsa.
 Пих кафе.|PEEKH ka-FE|I drank coffee.
 Купих билети.|KOO-peekh bee-LE-tee|I bought tickets.
 Видях го.|vee-DYAKH go|I saw him.
-Работих вчера.|ra-BO-teekh fche-RA|I worked yesterday.
+Работих вчера.|ra-BO-teekh FCHE-ra|I worked yesterday.
 Беше хубаво.|BE-she KHOO-ba-vo|It was nice.
 Била съм в България.|bee-LA suhm f buhl-GA-ree-ya|I’ve been to Bulgaria. (said by a woman)|fem|Man: Бил съм.
 `,
   gq: `
-Вчера ___ в София. (I was)|fche-RA BYAKH f SO-fee-ya|Yesterday I was in Sofia.|бях|беше,бяхме,бяха|Бях = “I was”.|form
+Вчера ___ в София. (I was)|FCHE-ra BYAKH f SO-fee-ya|Yesterday I was in Sofia.|бях|беше,бяхме,бяха|Бях = “I was”.|form
 Ние ___ в ресторант. (were)|NEE-e BYAKH-me v res-to-RANT|We were at a restaurant.|бяхме|бях,бяхте,бяха|Бяхме = “we were”.|form
-___ на кино. (I went)|KHO-deekh na kee-NO|I went to the cinema.|Ходих|Ходя,Ходиш,Ходиха|-х marks “I” in the simple past.|form
+___ на кино. (I went)|KHO-deekh na KEE-no|I went to the cinema.|Ходих|Ходя,Ходиш,Ходиха|-х marks “I” in the simple past.|form
 `,
   bq: `
-I went to the cinema.|Ходих на кино.|KHO-deekh na kee-NO|The past “I” ending is -х.|На кино ходих.
-Yesterday I was in Sofia.|Вчера бях в София.|fche-RA BYAKH f SO-fee-ya|Time words move freely.|Бях в София вчера.
+I went to the cinema.|Ходих на кино.|KHO-deekh na KEE-no|The past “I” ending is -х.|На кино ходих.
+Yesterday I was in Sofia.|Вчера бях в София.|FCHE-ra BYAKH f SO-fee-ya|Time words move freely.|Бях в София вчера.
 `
 });
 
@@ -1996,7 +2011,7 @@ addLesson({
   id: 'm5l12', mod: 5, level: 'A1', min: 12, ic: '❓', title: 'Questions and negation',
   intro: P('**Yes/no questions**: add **ли** right after the word you’re asking about: [[Говориш ли български?|go-vo-REESH lee BUHL-gar-skee]], or just raise your voice at the end.') +
     P('**Question words** go first: **какво** what · **кой** who/which · **къде** where · **кога** when · **защо** why · **как** how · **колко** how much/many.') +
-    P('**Negation**: **не** goes right before the verb. Bulgarian is happy with **double negatives**: [[Нищо не разбирам|NEE-shto ne raz-BEE-ram]] (“nothing I-don’t-understand”) means “I don’t understand anything”. Never say it’s wrong.') +
+    P('**Negation**: **не** goes right before the verb. Bulgarian is happy with **double negatives**: [[Нищо не разбирам|NEE-shto ne raz-BEE-ram]] (“nothing I-don’t-understand”) means “I don’t understand anything”. It isn’t wrong: it’s standard Bulgarian.') +
     WARN('Don’t translate “I don’t have anything” as a single negative. Say [[Нямам нищо|NYA-mam NEE-shto]].'),
   items: `
 какво|kak-VO|what|w
@@ -2044,7 +2059,7 @@ addLesson({
 преди|pre-DEE|before|w
 без|BES|without|w
 през|PRES|through, during|w
-между|MEZH-doo|between|w
+между|mezh-DOO|between|w
 над|NAT|above|w
 под|POT|under|w
 пред|PRET|in front of|w
@@ -2076,8 +2091,8 @@ addLesson({
   id: 'm5l14', mod: 5, level: 'A2', min: 12, ic: '🫱', title: 'Possessives: my, your, his, her…',
   intro: P('There are two ways to say “my”: the **long form** (matches the noun’s gender) and the **short form** (one fixed word, placed after the noun, mostly with family and everyday nouns).') +
     TBL(['', 'masc.', 'fem.', 'neut.', 'plural', 'short'], [
-      ['my', '[[мой|MOY]]', '[[моя|mo-YA]]', '[[мое|mo-E]]', '[[мои|mo-EE]]', '[[ми|mee]]'],
-      ['your (ти)', '[[твой|TVOY]]', '[[твоя|tvo-YA]]', '[[твое|tvo-E]]', '[[твои|tvo-EE]]', '[[ти|tee]]'],
+      ['my', '[[мой|MOY]]', '[[моя|MO-ya]]', '[[мое|MO-e]]', '[[мои|MO-ee]]', '[[ми|mee]]'],
+      ['your (ти)', '[[твой|TVOY]]', '[[твоя|TVO-ya]]', '[[твое|TVO-e]]', '[[твои|TVO-ee]]', '[[ти|tee]]'],
       ['his', '[[негов|NE-gof]]', '[[негова|NE-go-va]]', '[[негово|NE-go-vo]]', '[[негови|NE-go-vee]]', '[[му|moo]]'],
       ['her', '[[неин|NE-een]]', '[[нейна|NEY-na]]', '[[нейно|NEY-no]]', '[[нейни|NEY-nee]]', '[[ѝ|ee]]'],
       ['our', '[[наш|NASH]]', '[[наша|NA-sha]]', '[[наше|NA-she]]', '[[наши|NA-shee]]', '[[ни|nee]]'],
@@ -2092,7 +2107,7 @@ addLesson({
 моето куче|MO-e-to KOO-che|my dog
 моите приятели|MO-ee-te pree-YA-te-lee|my friends
 Къде е телефонът ми?|kuh-DE e te-le-FO-nuht mee|Where is my phone?
-Паспортът ми е тук.|PAS-por-tuht mee e TOOK|My passport is here.
+Паспортът ми е тук.|pas-POR-tuht mee e TOOK|My passport is here.
 Майка ти|MAY-ka tee|your mother (informal)|inf
 Баща му|ba-SHTA moo|his father
 Брат ѝ|BRAT ee|her brother
@@ -2164,22 +2179,22 @@ addLesson({
     TIP('In speech you’ll hear shortened forms: **двайсет, трийсет, четирийсет, шейсет**. They’re the same numbers said faster. Stress in the tens is tricky, so lean on the 🔊 button.'),
   items: `
 тридесет|TREE-de-set|thirty (30)|w|Often said трийсет.
-четиридесет|CHE-tee-ree-de-set|forty (40)|w|Often said четирийсет.
-петдесет|ped-DE-set|fifty (50)|w|Said ped-DE-set: the т turns into д before д.
-шестдесет|shezd-DE-set|sixty (60)|w|Often said шейсет.
-седемдесет|SE-dem-de-set|seventy (70)|w
-осемдесет|O-sem-de-set|eighty (80)|w
-деветдесет|DE-ved-de-set|ninety (90)|w
+четиридесет|che-tee-REE-de-set|forty (40)|w|Often said четирийсет.
+петдесет|ped-de-SET|fifty (50)|w|Said ped-de-SET: the т turns into д before д.
+шестдесет|shez-de-SET|sixty (60)|w|Often said шейсет.
+седемдесет|se-dem-de-SET|seventy (70)|w
+осемдесет|o-sem-de-SET|eighty (80)|w
+деветдесет|de-ved-de-SET|ninety (90)|w
 сто|STO|one hundred (100)|w
 двадесет и едно|DVA-de-set ee ed-NO|21
 тридесет и пет|TREE-de-set ee PET|35
-четиридесет и две|CHE-tee-ree-de-set ee DVE|42
-осемдесет и девет|O-sem-de-set ee DE-vet|89
-деветдесет и девет|DE-ved-de-set ee DE-vet|99
+четиридесет и две|che-tee-REE-de-set ee DVE|42
+осемдесет и девет|o-sem-de-SET ee DE-vet|89
+деветдесет и девет|de-ved-de-SET ee DE-vet|99
 `,
   gq: `
 Двадесет ___ пет|DVA-de-set ee PET|Twenty-five|и|с,на,от|Put и (“and”) before the last number.|cloze
-Тридесет, ___, петдесет.|TREE-de-set CHE-tee-ree-de-set ped-DE-set|Thirty, forty, fifty.|четиридесет|двадесет,шестдесет,седемдесет|Четиридесет = 40.|cloze
+Тридесет, ___, петдесет.|TREE-de-set che-tee-REE-de-set ped-de-SET|Thirty, forty, fifty.|четиридесет|двадесет,шестдесет,седемдесет|Четиридесет = 40.|cloze
 `,
   bq: ``
 });
@@ -2187,7 +2202,7 @@ addLesson({
 addLesson({
   id: 'm6l4', mod: 6, level: 'A2', min: 12, ic: '💯', title: 'Hundreds, thousands and beyond',
   intro: P('Hundreds: **сто** (100), **двеста** (200), **триста** (300), then **четири-стотин**, **пет-стотин** and so on. Thousands: **хиляда** (1,000), **две хиляди** (2,000). Million: **милион**.') +
-    P('The **и** goes before the last number: [[сто и пет|STO ee PET]] (105), [[двеста и петдесет|DVE-sta ee ped-DE-set]] (250), [[сто двадесет и пет|STO DVA-de-set ee PET]] (125).') +
+    P('The **и** goes before the last number: [[сто и пет|STO ee PET]] (105), [[двеста и петдесет|DVE-sta ee ped-de-SET]] (250), [[сто двадесет и пет|STO DVA-de-set ee PET]] (125).') +
     NOTE('Prices, phone numbers and years use these constantly. In Bulgarian phone numbers are often read in pairs or triplets.', '📞'),
   items: `
 двеста|DVE-sta|two hundred (200)|w
@@ -2201,12 +2216,12 @@ addLesson({
 хиляда|khee-LYA-da|one thousand (1,000)|w
 милион|mee-lee-ON|one million|w
 сто и пет|STO ee PET|105
-двеста и петдесет|DVE-sta ee ped-DE-set|250
+двеста и петдесет|DVE-sta ee ped-de-SET|250
 сто двадесет и пет|STO DVA-de-set ee PET|125
 `,
   gq: `
 Сто ___ пет|STO ee PET|One hundred and five (105)|и|с,на,от|Put и before the last number.|cloze
-___ , триста, четиристотин|DVE-sta TREE-sta che-tee-ree-STO-teen|Two hundred, three hundred, four hundred|Двеста|Сто,Петстотин,Хиляда|Двеста = 200.|cloze
+___, триста, четиристотин|DVE-sta TREE-sta che-tee-ree-STO-teen|Two hundred, three hundred, four hundred|Двеста|Сто,Петстотин,Хиляда|Двеста = 200.|cloze
 `,
   bq: ``
 });
@@ -2243,7 +2258,7 @@ Tomorrow is Tuesday.|Утре е вторник.|OO-tre e FTOR-neek|
 
 addLesson({
   id: 'm6l6', mod: 6, level: 'A1', min: 12, ic: '🍂', title: 'Months and seasons',
-  intro: P('Months also use a small letter. To say **in** a month, use **през**: [[през март|PRES MART]] (in March). All months except **март, май, юни, юли, август** end in **-ри**.') +
+  intro: P('Months also use a small letter. To say **in** a month, use **през**: [[през март|PRES MART]] (in March). All months except **март, април, май, юни, юли, август** end in **-ри**.') +
     NOTE('Bulgaria’s **1 March** is **Baba Marta**: people give each other red-and-white bracelets and wish [[Честита Баба Марта|ches-TEE-ta BA-ba MAR-ta]]. You’ll meet it in Module 8.', '🔴⚪'),
   items: `
 януари|ya-noo-A-ree|January|w
@@ -2261,16 +2276,16 @@ addLesson({
 пролет|PRO-let|spring|w
 лято|LYA-to|summer|w
 есен|E-sen|autumn|w
-зима|zee-MA|winter|w
-През зимата|PRES zee-MA-ta|In winter
+зима|ZEE-ma|winter|w
+През зимата|PRES ZEE-ma-ta|In winter
 През лятото|PRES LYA-to-to|In summer
 През декември|PRES de-KEM-vree|In December
 `,
   gq: `
-___ март. (in)|PRES MART|In March.|През|На,В,От|През is used with months and seasons: през март, през зимата.|cloze
+___ март. (in)|PRES MART|In March.|През|На,За,От|През is used with months and seasons: през март, през зимата.|cloze
 `,
   bq: `
-In winter it’s cold.|През зимата е студено.|PRES zee-MA-ta e stoo-DE-no|През + season, then е + neuter adjective.|
+In winter it’s cold.|През зимата е студено.|PRES ZEE-ma-ta e stoo-DE-no|През + season, then е + neuter adjective.|
 In December we’re going to Bulgaria.|През декември тръгваме за България.|PRES de-KEM-vree TRUHG-va-me za buhl-GA-ree-ya|“Тръгваме за …” = we’re setting off for …|
 `
 });
@@ -2306,13 +2321,13 @@ At eight o’clock.|В осем часа.|v O-sem cha-SA|
 
 addLesson({
   id: 'm6l8', mod: 6, level: 'A2', min: 12, ic: '🎂', title: 'Dates and birthdays',
-  intro: P('Dates use **ordinal** numbers: **първи** 1st, **втори** 2nd, **трети** 3rd, **четвърти** 4th, **пети** 5th… then the month: [[пети март|PE-tee MART]] (5 March). You can also just say the cardinal number: “пети март” or “на 5 март”.') +
-    NOTE('In Bulgaria **name days** (**имен ден**) matter as much as birthdays: people celebrate the day of the saint their name comes from. The greeting is [[Честит имен ден!|ches-TEET ee-MEN DEN]].', '🎉'),
+  intro: P('Dates use **ordinal** numbers: **първи** 1st, **втори** 2nd, **трети** 3rd, **четвърти** 4th, **пети** 5th… then the month: [[пети март|PE-tee MART]] (5 March). In writing you’ll usually see just the figure (5 март, на 5 март), but you read it aloud with the ordinal: “пети март”.') +
+    NOTE('In Bulgaria **name days** (**имен ден**) matter as much as birthdays: people celebrate the day of the saint their name comes from. The greeting is [[Честит имен ден!|ches-TEET EE-men DEN]].', '🎉'),
   items: `
 първи|PUHR-vee|first (1st)|w
 втори|FTO-ree|second (2nd)|w
 трети|TRE-tee|third (3rd)|w
-четвърти|CHET-vuhr-tee|fourth (4th)|w
+четвърти|chet-VUHR-tee|fourth (4th)|w
 пети|PE-tee|fifth (5th)|w
 шести|SHES-tee|sixth (6th)|w
 седми|SED-mee|seventh (7th)|w
@@ -2324,7 +2339,7 @@ addLesson({
 Рожденият ми ден е на пети март.|rozh-DE-nee-yat mee DEN e na PE-tee MART|My birthday is on the 5th of March.
 Родена съм на …|ro-de-NA suhm na|I was born on … (said by a woman)|fem|Man: Роден съм.
 Честит рожден ден!|ches-TEET rozh-DEN DEN|Happy birthday!
-Честит имен ден!|ches-TEET ee-MEN DEN|Happy name day!
+Честит имен ден!|ches-TEET EE-men DEN|Happy name day!
 На много години!|na MNO-go go-DEE-nee|Many happy returns! (lit. to many years)
 Честито!|ches-TEE-to|Congratulations!
 `,
@@ -2333,7 +2348,7 @@ addLesson({
 `,
   bq: `
 Happy birthday!|Честит рожден ден!|ches-TEET rozh-DEN DEN|Честит matches ден (masculine).
-My birthday is in March.|Рожденият ми ден е през март.|rozh-DE-nee-yat mee DEN e PRES MART|Ми comes after the noun: “the birthday to-me”.|
+My birthday is in March.|Рожденият ми ден е през март.|rozh-DE-nee-yat mee DEN e PRES MART|Ми comes after the first word of the phrase, the one carrying “the”: рожденият ми ден.|
 `
 });
 
@@ -2346,7 +2361,7 @@ addLesson({
 цент|TSENT|cent|w|After a number: два цента, петдесет цента.
 стотинки|sto-TEEN-kee|small change, coins (also: cents)|w
 Струва пет евро.|STROO-va PET E-vro|It costs five euros.
-Два евро и петдесет цента|DVA E-vro ee ped-DE-set TSEN-ta|Two euros fifty
+Две евро и петдесет цента|DVE E-vro ee ped-de-SET TSEN-ta|Two euros fifty
 Може ли с карта?|MO-zhe lee s KAR-ta|Can I pay by card? (short)
 Само в брой.|SA-mo v BROY|Cash only.
 ресто|RES-to|change (money back)|w
@@ -2367,17 +2382,17 @@ addLesson({
   intro: P('When you count things, two rules matter:') +
     UL(['**1 and 2 follow the noun’s gender**: един билет, **една** бира, **едно** кафе · **два** билета, **две** бири, **две** кафета.',
       '**Masculine nouns take a special counting ending -а** after any number above 1: **два билета**, **три автобуса**. Feminine and neuter nouns use the normal plural: **две бири**, **три кафета**.']) +
-    P('Words for money, **евро**, don’t change at all: [[пет евро|PET E-vro]].') +
+    P('The word **евро** doesn’t change at all: [[пет евро|PET E-vro]].') +
     WARN('Don’t say “два билети”. The counting form is “два билета”.'),
   items: `
 един билет|e-DEEN bee-LET|one ticket
 два билета|DVA bee-LE-ta|two tickets
-три автобуса|TREE af-TO-boo-sa|three buses
+три автобуса|TREE af-to-BOO-sa|three buses
 една бира|ed-NA BEE-ra|one beer
 две бири|DVE BEE-ree|two beers
 едно кафе|ed-NO ka-FE|one coffee
 три кафета|TREE ka-FE-ta|three coffees
-шест яйца|SHEST YAY-tsa|six eggs
+шест яйца|SHEST yay-TSA|six eggs
 пет евро|PET E-vro|five euros
 `,
   gq: `
@@ -2438,7 +2453,7 @@ addLesson({
 племенник|PLE-men-neek|nephew|w
 племенница|PLE-men-nee-tsa|niece|w
 роднини|rod-NEE-nee|relatives|w
-свекърва|SVE-kuhr-va|mother-in-law (husband’s mother)|w|Bulgarian has separate words for each side.
+свекърва|sve-KUHR-va|mother-in-law (husband’s mother)|w|Bulgarian has separate words for each side.
 тъща|TUH-shta|mother-in-law (wife’s mother)|w
 Бабо!|BA-bo|Grandma! (calling her)|inf
 Лельо!|LE-lyo|Auntie! (calling her)|inf
@@ -2473,19 +2488,19 @@ addLesson({
 любима|lyoo-BEE-ma|beloved (female)|w
 Това е моят партньор.|to-VA e MO-yat part-NYOR|This is my partner.
 Това е приятелят ми, {bf}.|to-VA e pree-YA-te-lyat mee {bfp}|This is my boyfriend, {bfl}.|| “Приятелят ми” also means “my friend”.
-Ние сме заедно.|NEE-e sme za-ED-no|We’re together. (a couple)
-Откога сте заедно?|ot-ko-GA ste za-ED-no|How long have you been together?
-Живеем заедно.|zhee-VE-em za-ED-no|We live together.
+Ние сме заедно.|NEE-e sme ZA-ed-no|We’re together. (a couple)
+Откога сте заедно?|ot-ko-GA ste ZA-ed-no|How long have you been together?
+Живеем заедно.|zhee-VE-em ZA-ed-no|We live together.
 Запознахме се преди две години.|za-poz-NAKH-me se pre-DEE DVE go-DEE-nee|We met two years ago.
 Той е много мил.|TOY e MNO-go MEEL|He’s very kind.
 `,
   gq: `
 Тя е ___ приятелка. (my)|TYA e MO-ya pree-YA-tel-ka|She is my friend.|моя|мой|мое,моят|Приятелка is feminine, so моя.|form
-Откога сте ___?|ot-ko-GA ste za-ED-no|How long have you been together?|заедно|сами|навън,вкъщи|Заедно = together.|cloze
+Откога сте ___?|ot-ko-GA ste ZA-ed-no|How long have you been together?|заедно|сами|навън,вкъщи|Заедно = together.|cloze
 `.replace('|моя|мой|мое,моят|', '|моя|мой,мое,моят|').replace('|заедно|сами|навън,вкъщи|', '|заедно|сами,навън,вкъщи|'),
   bq: `
-We live together.|Живеем заедно.|zhee-VE-em za-ED-no|Заедно can also come first.|Заедно живеем.
-How long have you been together?|Откога сте заедно?|ot-ko-GA ste za-ED-no|
+We live together.|Живеем заедно.|zhee-VE-em ZA-ed-no|Заедно can also come first.|Заедно живеем.
+How long have you been together?|Откога сте заедно?|ot-ko-GA ste ZA-ed-no|
 `
 });
 
@@ -2498,7 +2513,7 @@ addLesson({
 Добър ден! Аз съм {me}.|DO-buhr DEN as suhm {mep}|Hello! I’m {mel}.|for
 Аз съм приятелката на {bf}.|as suhm pree-YA-tel-ka-ta na {bfp}|I’m {bfl}’s girlfriend.||Приятелката = “the girlfriend / female friend”.
 Много ми е приятно да се запознаем.|MNO-go mee e pree-YAT-no da se za-poz-NA-em|I’m very pleased to meet you.|for
-Радвам се да ви срещна.|RAD-vam se da vee SRESHT-na|I’m glad to meet you.|for
+Радвам се да се запозная с вас.|RAD-vam se da se za-poz-NA-ya s VAS|I’m glad to meet you.|for
 Чух много хубави неща за вас.|CHOOKH MNO-go KHOO-ba-vee ne-SHTA za VAS|I’ve heard lovely things about you.|for
 Благодаря за поканата.|bla-go-da-RYA za po-KA-na-ta|Thank you for the invitation.
 Много сте мили.|MNO-go ste MEE-lee|You’re very kind.|for
@@ -2589,7 +2604,7 @@ addLesson({
 подарък|po-DA-ruhk|gift|w
 цветя|tsve-TYA|flowers|w
 Заповядайте на масата.|za-po-VYA-day-te na MA-sa-ta|Please come to the table. (formal)|for
-Чувствай се като у дома си.|CHOOF-stvay se KA-to oo DO-ma see|Make yourself at home. (informal)|inf
+Чувствай се като у дома си.|CHOOF-stvay se KA-to oo do-MA see|Make yourself at home. (informal)|inf
 Благодаря за гостоприемството.|bla-go-da-RYA za gos-to-pree-EM-stvo-to|Thank you for your hospitality.
 Беше ми много приятно.|BE-she mee MNO-go pree-YAT-no|I had a lovely time.
 Ще дойдем пак.|shte DOY-dem PAK|We’ll come again.
@@ -2617,7 +2632,7 @@ addLesson({
 Още малко, моля.|O-shte MAL-ko MO-lya|A little more, please.
 Беше много вкусно.|BE-she MNO-go FKOOS-no|That was delicious.
 Какво е това?|kak-VO e to-VA|What is this?
-От какво е направено?|ot kak-VO e na-pra-VE-no|What is it made of?
+От какво е направено?|ot kak-VO e na-PRA-ve-no|What is it made of?
 Може ли рецептата?|MO-zhe lee re-TSEP-ta-ta|May I have the recipe?
 Домашно е.|do-MASH-no e|It’s homemade.
 Също така!|SUH-shto ta-KA|You too! (reply to “Enjoy your meal”)
@@ -2649,15 +2664,15 @@ addLesson({
 Може ли на ти?|MO-zhe lee na TEE|May we use “ти”? (informal)
 Да минем на ти.|da MEE-nem na TEE|Let’s switch to “ти”.|inf
 Честит празник!|ches-TEET PRAZ-neek|Happy holiday!
-Поздрави на всички!|po-ZDRA-vee na FSEECH-kee|Say hi to everyone!
-Предай много поздрави на …|pre-DAY MNO-go po-ZDRA-vee na|Give my best to …
+Поздрави на всички!|PO-zdra-vee na FSEECH-kee|Say hi to everyone!
+Предай много поздрави на …|pre-DAY MNO-go PO-zdra-vee na|Give my best to …
 `,
   gq: `
 Може ли на ___? (informal “you”)|MO-zhe lee na TEE|May we use “ти”?|ти|вие|те,ви|“На ти” = use the informal “you”.|cloze
 `.replace('|ти|вие|те,ви|', '|ти|вие,те,ви|'),
   bq: `
 Let’s switch to “ти”.|Да минем на ти.|da MEE-nem na TEE|This is how Bulgarians “drop the formality”.
-Say hi to everyone!|Поздрави на всички!|po-ZDRA-vee na FSEECH-kee|
+Say hi to everyone!|Поздрави на всички!|PO-zdra-vee na FSEECH-kee|
 `
 });
 
@@ -2721,10 +2736,10 @@ addLesson({
 свинско|SVEEN-sko|pork|w
 телешко|TE-lesh-ko|beef, veal|w
 риба|REE-ba|fish|w
-сирене|see-RE-ne|white brined cheese|w
+сирене|SEE-re-ne|white brined cheese|w
 кашкавал|kash-ka-VAL|yellow cheese|w
 кисело мляко|KEE-se-lo MLYA-ko|Bulgarian yoghurt
-масло|MAS-lo|butter|w
+масло|mas-LO|butter|w
 зеленчуци|ze-len-CHOO-tsee|vegetables|w
 картофи|kar-TO-fee|potatoes|w
 ориз|o-REES|rice|w
@@ -2762,14 +2777,14 @@ addLesson({
 таратор|ta-ra-TOR|tarator (cold cucumber & yoghurt soup)|w
 мусака|moo-sa-KA|moussaka (potato & minced meat bake)|w
 кебапче|ke-BAP-che|kebapche (grilled minced-meat roll)|w
-кюфте|KYOOF-te|kyufte (meatball)|w
+кюфте|kyoof-TE|kyufte (meatball)|w
 сарми|sar-MEE|sarmi (stuffed cabbage or vine leaves)|w
 пълнени чушки|PUHL-ne-nee CHOOSH-kee|stuffed peppers
 боб чорба|BOP chor-BA|bean soup
 лютеница|LYOO-te-nee-tsa|lyutenitsa (red pepper & tomato relish)|w
-мекици|me-KEE-tsee|mekitsi (fried dough)|w
+мекици|ME-kee-tsee|mekitsi (fried dough)|w
 палачинки|pa-la-CHEEN-kee|pancakes|w
-кавърма|ka-VUHR-ma|kavarma (slow-cooked meat dish)|w
+кавърма|ka-vuhr-MA|kavarma (slow-cooked meat dish)|w
 гювеч|gyoo-VECH|guvech (baked casserole)|w
 козунак|ko-zoo-NAK|kozunak (Easter sweet bread)|w
 Това е традиционно българско ястие.|to-VA e tra-dee-tsee-ON-no BUHL-gar-sko YAS-tee-e|This is a traditional Bulgarian dish.
@@ -2786,7 +2801,7 @@ addLesson({
   intro: P('A Bulgarian table is lively: many small dishes, lots of passing, and toasts. Look people in the eye when you clink glasses and say **Наздраве!** The host (**домакин** / **домакиня**) keeps your plate and glass full.') +
     UL(['**Wait for “Заповядайте”** before you start eating.', '**Toast** with eye contact, then take a sip.', '**Praise** the food: it makes the cook’s day.', '**If you’re full**, say so kindly and keep smiling.']),
   items: `
-Да сте живи и здрави!|da ste ZHEE-vee ee ZDRA-vee|Cheers! (may you be alive and well)
+Да сте живи и здрави!|da ste zhee-VEE ee ZDRA-vee|Cheers! (may you be alive and well)
 За много години!|za MNO-go go-DEE-nee|To many years! (toast)
 Наздраве за всички нас!|naz-DRA-ve za FSEECH-kee NAS|Cheers to all of us!
 Аз черпя.|as CHER-pya|It’s my treat. / I’m buying.
@@ -2817,17 +2832,17 @@ addLesson({
 Коледа|KO-le-da|Christmas|w
 Бъдни вечер|BUHD-nee VE-cher|Christmas Eve
 Нова година|NO-va go-DEE-na|New Year
-Великден|ve-leeg-DEN|Easter|w
+Великден|ve-LEEG-den|Easter|w
 Баба Марта|BA-ba MAR-ta|Baba Marta (1 March)
-мартеница|mar-te-NEE-tsa|martenitsa (red-and-white charm)|w
+мартеница|MAR-te-nee-tsa|martenitsa (red-and-white charm)|w
 Весела Коледа!|VE-se-la KO-le-da|Merry Christmas!
 Честита Коледа!|ches-TEE-ta KO-le-da|Happy Christmas!
 Честита Нова година!|ches-TEE-ta NO-va go-DEE-na|Happy New Year!
 Христос се роди!|khrees-TOS se ro-DEE|Christ is born! (Christmas greeting)
 Наистина се роди!|na-EES-tee-na se ro-DEE|Truly He is born! (the reply)
-Честит Великден!|ches-TEET ve-leeg-DEN|Happy Easter!
-Христос воскресе!|khrees-TOS vos-kre-SE|Christ is risen! (Easter greeting)
-Воистина воскресе!|vo-EES-tee-na vos-kre-SE|Truly He is risen! (the reply)
+Честит Великден!|ches-TEET ve-LEEG-den|Happy Easter!
+Христос воскресе!|khrees-TOS vos-KRE-se|Christ is risen! (Easter greeting)
+Воистина воскресе!|vo-EES-tee-na vos-KRE-se|Truly He is risen! (the reply)
 Честита Баба Марта!|ches-TEE-ta BA-ba MAR-ta|Happy Baba Marta!
 `,
   gq: `
@@ -2845,8 +2860,8 @@ addLesson({
   id: 'm9l1', mod: 9, level: 'A2', min: 12, ic: '🙋', title: 'Meeting someone for the first time', sup: 'full',
   intro: P('An informal first meeting between two young people. Notice how short the lines are. Practise playing **both** parts out loud.'),
   dlg: { setting: 'At a friend’s party. Maria is Bulgarian; you are the other speaker.', cast: { A: 'Maria', B: 'You' }, lines: `
-A|Здравей! Аз съм Мария.|ZDRA-vey as suhm ma-REE-ya|Hi! I’m Maria.
-B|Здравей, Марийо! Аз съм {me}. Приятно ми е.|ZDRA-vey ma-REE-yo as suhm {mep} pree-YAT-no mee e|Hi, Maria! I’m {mel}. Nice to meet you.
+A|Здравей! Аз съм Мария.|zdra-VEY as suhm ma-REE-ya|Hi! I’m Maria.
+B|Здравей, Марийо! Аз съм {me}. Приятно ми е.|zdra-VEY ma-REE-yo as suhm {mep} pree-YAT-no mee e|Hi, Maria! I’m {mel}. Nice to meet you.
 A|На мен също. Откъде си?|na men SUH-shto ot-kuh-DE see|Nice to meet you too. Where are you from?
 B|Аз съм от Ирландия. А ти?|as suhm ot eer-LAN-dee-ya a TEE|I’m from Ireland. And you?
 A|Аз съм от Шумен, но живея в София.|as suhm ot SHOO-men no zhee-VE-ya f SO-fee-ya|I’m from Shumen, but I live in Sofia.
@@ -2939,7 +2954,7 @@ addLesson({
   id: 'm9l5', mod: 9, level: 'A2', min: 12, ic: '☕', title: 'Coffee with friends', sup: 'light',
   intro: P('Casual chat with a friend: catching up and making a plan for the weekend.'),
   dlg: { setting: 'A café. You meet your friend.', cast: { A: 'Friend', B: 'You' }, lines: `
-A|Здравей! Как си?|ZDRA-vey kak see|Hi! How are you?
+A|Здравей! Как си?|zdra-VEY kak see|Hi! How are you?
 B|Добре съм, а ти? Радвам се да те видя!|dob-RE suhm a TEE RAD-vam se da te VEE-dya|I’m fine, and you? Nice to see you!
 A|И аз. Какво ще пиеш?|ee AS kak-VO shte PEE-esh|Me too. What will you have?
 B|Едно капучино. А ти?|ed-NO ka-poo-CHEE-no a TEE|A cappuccino. And you?
@@ -2963,10 +2978,10 @@ addLesson({
 A|Добър вечер! С какво мога да ви помогна?|DO-buhr VE-cher s kak-VO MO-ga da vee po-MOG-na|Good evening! How can I help you?
 B|Добър вечер! Имаме резервация на името на {bf}.|DO-buhr VE-cher EE-ma-me re-zer-VA-tsee-ya na EE-me-to na {bfp}|Good evening! We have a reservation in the name of {bfl}.
 A|Да, виждам я. Стая за двама, за три нощувки.|DA VEEZH-dam ya STA-ya za DVA-ma za TREE no-SHTOOF-kee|Yes, I see it. A room for two, for three nights.
-B|Закуската включена ли е?|za-KOOS-ka-ta fklyoo-CHE-na lee e|Is breakfast included?
+B|Закуската включена ли е?|za-KOOS-ka-ta FKLYOO-che-na lee e|Is breakfast included?
 A|Да, от осем до десет.|DA ot O-sem do DE-set|Yes, from eight to ten.
 B|Има ли минерален басейн?|EE-ma lee mee-ne-RA-len ba-SEYN|Is there a mineral pool?
-A|Да, на първия етаж. Работи до двадесет часа.|DA na PUHR-vee-ya e-TASH ra-BO-tee do DVA-de-set cha-SA|Yes, on the first floor. It’s open until eight in the evening.
+A|Да, на първия етаж. Работи до двадесет часа.|DA na PUHR-vee-ya e-TASH ra-BO-tee do DVA-de-set cha-SA|Yes, on the ground floor. It’s open until eight in the evening.
 B|Чудесно! Благодаря.|choo-DES-no bla-go-da-RYA|Wonderful! Thank you.
 A|Заповядайте ключа. Приятен престой!|za-po-VYA-day-te KLYOO-cha pree-YA-ten pre-STOY|Here’s your key. Enjoy your stay!
 ` },
@@ -2982,7 +2997,7 @@ addLesson({
   intro: P('Phone calls are hard because you can’t see faces, so a script helps. Notice the common ways to answer: **Ало?** and **Слушам.**'),
   dlg: { setting: 'You call a restaurant to book a table.', cast: { A: 'Restaurant', B: 'You' }, lines: `
 A|Слушам.|SLOO-sham|Hello? (lit. “I’m listening”)
-B|Ало, добър ден. Искам да резервирам маса за четирима.|A-lo DO-buhr DEN EES-kam da re-zer-VEE-ram MA-sa za che-TEE-ree-ma|Hello, good day. I’d like to book a table for four.
+B|Ало, добър ден. Искам да резервирам маса за четирима.|a-LO DO-buhr DEN EES-kam da re-zer-VEE-ram MA-sa za che-tee-REE-ma|Hello, good day. I’d like to book a table for four.
 A|За кой ден и час?|za KOY DEN ee CHAS|For which day and time?
 B|За събота вечер, в осем часа.|za SUH-bo-ta VE-cher v O-sem cha-SA|For Saturday evening, at eight.
 A|Добре. На какво име?|dob-RE na kak-VO EE-me|OK. In what name?
@@ -2992,9 +3007,9 @@ B|Благодаря, довиждане!|bla-go-da-RYA do-VEEZH-da-ne|Thank you
 A|Довиждане!|do-VEEZH-da-ne|Goodbye!
 ` },
   items: `
-Ало?|A-lo|Hello? (on the phone)|inf
+Ало?|a-LO|Hello? (on the phone)|inf
 Слушам.|SLOO-sham|Hello? (lit. “I’m listening”)
-Искам да резервирам маса за четирима.|EES-kam da re-zer-VEE-ram MA-sa za che-TEE-ree-ma|I’d like to book a table for four.
+Искам да резервирам маса за четирима.|EES-kam da re-zer-VEE-ram MA-sa za che-tee-REE-ma|I’d like to book a table for four.
 На какво име?|na kak-VO EE-me|In what name?
 `,
   gq: ``, bq: ``
@@ -3030,7 +3045,7 @@ addLesson({
     TIP('Bulgarians love a friendly debate. Disagreeing politely is normal, and often a sign of interest.'),
   dlg: { setting: 'Two friends talk about a film.', cast: { A: 'Friend', B: 'You' }, lines: `
 A|Видя ли новия филм?|vee-DYA lee NO-vee-ya FEELM|Did you see the new film?
-B|Да, гледах го вчера.|DA GLE-dakh go fche-RA|Yes, I watched it yesterday.
+B|Да, гледах го вчера.|DA GLE-dakh go FCHE-ra|Yes, I watched it yesterday.
 A|И какво мислиш за него?|ee kak-VO MEES-leesh za NE-go|And what do you think about it?
 B|Според мен е много хубав, но малко дълъг.|SPO-red men e MNO-go KHOO-baf no MAL-ko DUH-luhk|In my opinion it’s very good, but a bit long.
 A|Не съм съгласна. За мен е най-добрият този месец.|ne suhm suh-GLAS-na za MEN e nay-DOB-ree-yat TO-zee ME-sets|I disagree. For me it’s the best this month.
@@ -3087,7 +3102,7 @@ B|Тогава до неделя!|to-GA-va do ne-DE-lya|See you Sunday then!
 TIPS = [
   { t: 'Read Cyrillic like a code', b: 'Six letters trick everyone: **В** = v, **Н** = n, **Р** = r, **С** = s, **У** = oo, **Х** = kh. Say them out loud once today.' },
   { t: 'Spelling is your friend', b: 'Bulgarian is almost fully phonetic: every letter is pronounced and one letter = one main sound. Once you know the alphabet you can read anything.' },
-  { t: 'Capitals show the stress', b: 'In our respellings the **stressed syllable is in CAPITALS**: ZDRA-vey. Stress can fall anywhere in Bulgarian, so learn it with each word.' },
+  { t: 'Capitals show the stress', b: 'In our respellings the **stressed syllable is in CAPITALS**: zdra-VEY. Stress can fall anywhere in Bulgarian, so learn it with each word.' },
   { t: 'Моля does three jobs', b: '**Моля** = please, you’re welcome and “pardon?”. One word, three uses. Use it a lot!' },
   { t: 'Ти or вие?', b: 'Use **вие** (formal) with elders and strangers, and **ти** with friends and family. When Bulgarians say “Може ли на ти?” they’re inviting you to relax.' },
   { t: 'Head gestures are reversed', b: 'A side-to-side head tilt often means **yes**, and a nod often means **no**. Listen to the words, not the head.' },
@@ -3102,21 +3117,21 @@ TIPS = [
   { t: 'Plural quick rule', b: 'Feminine -а → -и (маси), neuter -о → -а (села), masculine usually -и or -ове (приятели, столове).' },
   { t: 'Say “I” as a woman', b: 'Adjectives change with the speaker: you say **уморена съм**, **сита съм**, **щастлива съм**. A man says уморен, сит, щастлив.' },
   { t: 'Polite requests', b: 'For restaurants use **Бих искала …** (I would like) or **Ще взема …** (I’ll have). **Може ли …?** works for everything.' },
-  { t: 'Numbers have gender', b: '**един / една / едно** and **два / две**: match the noun. Masculine nouns after numbers use a counting form: **два билета**.' },
+  { t: 'Numbers have gender', b: '**един / една / едно** and **два / две**: match the noun. Masculine nouns for things use a counting form after numbers: **два билета** (but **двама приятели** for people).' },
   { t: 'Time is easy', b: '**и** adds minutes, **без** takes them away: **три и десет** (3:10), **четири без десет** (3:50), **и половина** (:30).' },
   { t: 'Compliment the food', b: 'At the table say **Много е вкусно!** or ask for the recipe: **Може ли рецептата?** Hosts love it.' },
   { t: 'Calling people', b: 'Names change when you call someone: **Иван → Иване!**, **Мария → Марийо!** Relatives are called **Бабо!**, **Лельо!**' },
   { t: 'Kinship possessives', b: 'With family words, put **ми / ти / му / ѝ** after the noun: **майка ми, баща ти, брат му, сестра ѝ**.' },
   { t: 'The past in one letter', b: 'For “I” in the simple past add **-х**: **ходих** (I went), **купих** (I bought), **видях** (I saw).' },
   { t: 'Future with ще', b: '**Ще** + present = future: **Ще дойда** (I’ll come). Negative: **няма да** + verb.' },
-  { t: 'Sorry, thanks, excuse me', b: '**Извинете** (formal) / **Извинявай** (informal) = excuse me, sorry. **Съжалявам** = I’m sorry (I regret).' },
+  { t: 'Sorry and excuse me', b: '**Извинете** (formal) / **Извинявай** (informal) = excuse me, sorry. **Съжалявам** = I’m sorry (I regret).' },
   { t: 'Asking for a repeat', b: 'Say **Може ли да повторите?** or **По-бавно, моля.** Bulgarians will happily slow down.' },
   { t: 'Prices are in euro', b: 'Since 2026 the euro is used. **евро** never changes: **пет евро**. Older people may still say “лева” out of habit.' },
   { t: 'Shoes and slippers', b: 'Many Bulgarians take shoes off indoors. Ask **Да си събуя ли обувките?** and you may be given **чехли** (slippers).' },
   { t: 'Flowers: odd numbers', b: 'If you bring flowers, give an **odd** number (3, 5, 7). Even numbers are for funerals.' },
   { t: 'Toasts and eye contact', b: 'Say **Наздраве!** and look people in the eye as you clink glasses.' },
   { t: 'Listen to the filler words', b: '**Хайде, абе, ами, значи, нали** are everywhere in speech. Hearing them is a sign you’re catching real Bulgarian.' },
-  { t: 'Lazy vowels', b: 'In fast speech unstressed **а, о, е** sound weaker (more like ъ, у, и). Don’t copy it yet. Say every vowel clearly.' },
+  { t: 'Lazy vowels', b: 'In fast speech unstressed **а** and **о** sound weaker (more like ъ and у). Don’t copy it yet. Say every vowel clearly.' },
   { t: 'Final sounds go quiet', b: 'At the end of a word б в г д ж з sound like п ф к т ш с: **град** = GRAT, **хляб** = KHLYAP.' },
   { t: 'Use it, don’t just study it', b: 'Say one Bulgarian sentence to a real person today: even a single **Благодаря** counts.' },
   { t: 'Winter words for the trip', b: '**студено** (cold), **сняг** (snow), **греяно вино** (mulled wine), **минерална баня** (thermal pool). Learn three.' },
@@ -3178,7 +3193,7 @@ addLesson({
     TBL(['Verb', 'Aorist (it happened)', 'Imperfect (it was going on / used to)'], [
       ['[[ходя]] go', '[[ходих]]', '[[ходех]]'], ['[[чета]] read', '[[четох]]', '[[четях]]'], ['[[пиша]] write', '[[писах]]', '[[пишех]]'],
       ['[[живея]] live', '[[живях]]', '[[живеех]]'], ['[[съм]] be', '[[бях]]', '[[бях]]']]) +
-    TIP('Rule of thumb: **aorist** = “and then it happened”; **imperfect** = “while it was going on” or “it used to happen”. [[Бях]] serves both; [[беше]] is he/she/it.'),
+    TIP('Rule of thumb: **aorist** = “and then it happened”; **imperfect** = “while it was going on” or “it used to happen”. [[Бях]] serves both; [[беше]] is you (ти) and he/she/it.'),
   items: `
 Вчера ходих на кино.||Yesterday I went to the cinema.
 Като малка ходех на море всяко лято.||As a child I went to the seaside every summer.|fem|A habit in the past: imperfect. A man says “като малък”.
@@ -3203,7 +3218,7 @@ While I was waiting for the bus, I was reading a book.|Докато чаках �
 
 addLesson({
   id: 'm10l3', mod: 10, level: 'B1', min: 12, ic: '🧳', title: 'Have you ever…? The perfect',
-  intro: P('To say what you **have done** (an experience or a result, with no exact time), use **съм / си / е / сме / сте / са** plus the **-л participle**. The participle agrees with who is speaking: **бил / била / било / били**.') +
+  intro: P('To say what you **have done** (an experience or a result, with no exact time), use **съм / си / е / сме / сте / са** plus the **-л participle**. The participle agrees with the subject (whoever did it): **бил / била / било / били**.') +
     TBL(['Verb', 'he', 'she', 'they'], [['[[ходя]]', '[[ходил]]', '[[ходила]]', '[[ходили]]'], ['[[гледам]]', '[[гледал]]', '[[гледала]]', '[[гледали]]'], ['[[съм]]', '[[бил]]', '[[била]]', '[[били]]']]) +
     UL(['A specific time → aorist: [[Вчера ходих.]]', 'Experience, no specific time → perfect: [[Ходила съм.]]', 'A woman says [[била съм]]; a man says [[бил съм]].']),
   items: `
@@ -3290,7 +3305,7 @@ addLesson({
 освен това|os-VEN to-VA|besides, in addition
 така че|ta-KA che|so, so that
 макар че|ma-KAR che|even though
-въпреки че|vuh-PRE-kee che|although
+въпреки че|VUH-pre-kee che|although
 тъй като|tuhy KA-to|since, because
 Мъжът, който живее до нас, е лекар.||The man who lives next to us is a doctor.
 Книгата, която четеш, е интересна.||The book you’re reading is interesting.
@@ -3305,7 +3320,7 @@ addLesson({
   gq: `
 Мъжът, ___ живее до нас, е лекар. (who)||The man who lives next to us is a doctor.|който|която,което,които|Мъжът is masculine singular, so: който.|form
 Книгата, ___ четеш, е интересна. (which)||The book you’re reading is interesting.|която|който,което,които|Книгата is feminine, so: която.|form
-Не дойдох, ___ бях болна. (because)||I didn’t come because I was ill.|защото|затова,обаче,въпреки|«Защото» introduces the reason.|cloze
+Не дойдох, ___ бях болна. (because)||I didn’t come because I was ill.|защото|затова,обаче,въпреки|“Защото” introduces the reason.|cloze
 ___ че валеше, излязохме. (although)||Although it was raining, we went out.|Въпреки|Защото,Затова,Освен|“Въпреки че” = although.|cloze
 `,
   bq: `
@@ -3321,8 +3336,8 @@ addLesson({
   items: `
 по-голям|po-go-LYAM|bigger|w
 най-голям|nay-go-LYAM|biggest|w
-по-добър|po-DO-buhr|better|w
-най-добър|nay-DO-buhr|best|w
+по-добър|po-do-BUHR|better|w
+най-добър|nay-do-BUHR|best|w
 повече|PO-ve-che|more|w
 по-малко|po-MAL-ko|less, fewer|w
 Този е по-хубав от онзи.||This one is nicer than that one.
@@ -3351,7 +3366,7 @@ addLesson({
   intro: P('Professional Bulgarian is polite and formal: **вие** forms, full sentences, and phrases like [[Благодаря за вниманието.]] These are the words and sentences you need in meetings, interviews and emails.'),
   items: `
 заплата|za-PLA-ta|salary|w
-договор|do-go-VOR|contract|w
+договор|DO-go-vor|contract|w
 срок|SROK|deadline|w
 колега|ko-LE-ga|colleague|w
 шеф|SHEF|boss|w
@@ -3390,7 +3405,7 @@ addLesson({
     WARN('In an emergency call **112**. For non-urgent problems, say [[Имам час при лекаря]] (“I have an appointment with the doctor”).'),
   items: `
 глава|gla-VA|head|w
-стомах|STO-makh|stomach|w
+стомах|sto-MAKH|stomach|w
 гърло|GUHR-lo|throat|w
 зъб|ZUHP|tooth|w
 гръб|GRUHP|back|w
@@ -3409,7 +3424,7 @@ addLesson({
 Лошо ми е.||I feel sick.
 Имам час при лекаря.||I have an appointment with the doctor.
 Какво ви е?||What’s the matter? (said by a doctor)|for
-От кога ви боли?||How long has it hurt?|for
+Откога ви боли?||How long has it hurt?|for
 Алергична съм към пеницилин.||I’m allergic to penicillin.|fem
 Пия това лекарство два пъти на ден.||I take this medicine twice a day.
 Трябва да си почина.||I need to rest.
@@ -3432,9 +3447,9 @@ addLesson({
   items: `
 парола|pa-RO-la|password|w
 снимка|SNEEM-ka|photo, picture|w
-батерия|ba-te-REE-ya|battery|w
+батерия|ba-TE-ree-ya|battery|w
 приложение|pree-lo-ZHE-nee-e|app, application|w
-новини|no-VEE-nee|news|w
+новини|no-vee-NEE|news|w
 Изпрати ми съобщение.||Send me a message.|inf
 Имаш ли Вайбър?||Do you have Viber?|inf
 Батерията ми свършва.||My battery is running out.
@@ -3553,7 +3568,7 @@ addLesson({
 Казват, че ресторантът бил много добър.||They say the restaurant was very good.
 Тя живеела на село.||(They say) she lives in a village.
 Оказало се, че е грешка.||It turned out to be a mistake.
-Стига бе! Наистина ли го казала?||No way! Did she really say that?|inf|Colloquial. The renarrative shows surprise.
+Стига бе! Ти си говорела български!||No way, you speak Bulgarian!|inf|Said to a woman; a man is told “Ти си говорел български!”. The renarrative shows surprise at something you just found out.
 Баба разказва, че дядо бил много строг.||Grandma says Grandad was very strict.
 Чух, че щяло да вали.||I heard it was going to rain.
 `,
@@ -3600,7 +3615,7 @@ I’m really into music.|Падам си по музика.||Падам си п�
 
 addLesson({
   id: 'm12l2', mod: 12, level: 'C1', min: 12, ic: '📜', title: 'Proverbs',
-  intro: P('Proverbs (**поговорки**) are balanced and rhythmic. Relatives often say only the first half and expect you to finish it. The same proverb can be worded a little differently from region to region. If a family member says it another way, they’re probably right.'),
+  intro: P('Proverbs (**пословици**) are balanced and rhythmic. Relatives often say only the first half and expect you to finish it. The same proverb can be worded a little differently from region to region. If a family member says it another way, they’re probably right.'),
   items: `
 Който чака, дочаква.||Everything comes to those who wait.||Literally: “he who waits, gets there”.
 Една лястовица пролет не прави.||One swallow doesn’t make a spring.
@@ -3624,27 +3639,28 @@ Haste makes waste.|Бързата работа е срам за майстора
 
 addLesson({
   id: 'm12l3', mod: 12, level: 'C1', min: 14, ic: '✉️', title: 'Formal emails and letters',
-  intro: P('Formal Bulgarian writing uses **вие**, a polite greeting and a fixed closing. These phrases carry you through most emails and letters to offices, hotels, landlords and employers.'),
+  intro: P('Formal Bulgarian writing uses **вие**, a polite greeting and a fixed closing. These phrases carry you through most emails and letters to offices, hotels, landlords and employers.') +
+    TIP('Writing to **one person**, capitalise **Вие, Ви, Вас, Ваш**: [[Пиша Ви във връзка с Вашето предложение.]] Writing to a company or to several people, use lower case: [[Уважаеми господа, пиша ви…]]'),
   items: `
 Уважаеми господин Иванов,||Dear Mr Ivanov,|for
 Уважаема госпожо Петрова,||Dear Mrs Petrova,|for
-Пиша ви във връзка с вашето предложение.||I am writing to you regarding your offer.|for
+Пиша Ви във връзка с Вашето предложение.||I am writing to you regarding your offer.|for
 Моля да ме информирате за …||Please inform me about …|for
 Прилагам необходимите документи.||I attach the necessary documents.|for
 Бих искала да получа повече информация.||I would like to receive more information.|fem|A man says “бих искал”.
 Предварително благодаря за отговора.||Thank you in advance for your reply.|for
-В очакване на вашия отговор,||Looking forward to your reply,|for
+В очакване на Вашия отговор,||Looking forward to your reply,|for
 Извинявам се за закъснението.||I apologise for the delay.|for
 С уважение,||Yours sincerely,|for
 Поздрави,||Regards,|pol|Friendly but still polite.
 `,
   gq: `
 ___ господин Иванов, (Dear)||Dear Mr Ivanov,|Уважаеми|Скъпа,Здравей,Мили|The formal greeting for a man: Уважаеми.|cloze
-Пиша ви във ___ с вашето писмо. (connection)||I am writing to you regarding your letter.|връзка|среща,помощ,работа|“Във връзка с” = in connection with, regarding.|cloze
+Пиша Ви във ___ с Вашето писмо. (connection)||I am writing to you regarding your letter.|връзка|среща,помощ,работа|“Във връзка с” = in connection with, regarding.|cloze
 С ___, (Yours sincerely)||Yours sincerely,|уважение|любов,радост,мерси|The standard formal closing: с уважение.|cloze
 `,
   bq: `
-I am writing to you regarding your offer.|Пиша ви във връзка с вашето предложение.||
+I am writing to you regarding your offer.|Пиша Ви във връзка с Вашето предложение.||
 Thank you in advance for your reply.|Предварително благодаря за отговора.||
 `
 });
@@ -3671,7 +3687,7 @@ addLesson({
 `,
   gq: `
 Попълнете ___, моля. (the form)||Please fill in the form.|формуляра|формуляр,формуляри,формулярът|The object takes the short “the” form: формуляра. (Формулярът is for the subject.)|form
-Къде мога да ___ молба? (submit)||Where can I submit an application?|подам|подадеш,подаде,подадат|After да, “I” takes the finished verb: да подам.|form
+Къде мога да ___ молба? (submit)||Where can I submit an application?|подам|подадеш,подаде,подадат|Мога (I) … да подам (I): both verbs are in the “I” form.|form
 `,
   bq: `
 What documents are needed?|Какви документи са необходими?||
@@ -3690,7 +3706,7 @@ addLesson({
 Ужас!||How awful!
 Стига бе!||No way! Come on!|inf
 Няма такова нещо.||No way. That’s not true.|inf
-Мани ме!||Come off it! Leave it out!|inf
+Мани ме!||Don’t ask! Leave me alone! Forget it!|inf
 Какъв кеф!||What a treat! How great!|inf|Colloquial. Кеф = enjoyment.
 Айде, дръж се!||Take care! Hang in there!|inf|A friendly goodbye.
 пич|PEECH|mate, dude|inf,w|Slang for a guy.
@@ -3712,7 +3728,7 @@ addLesson({
       ['-ство', 'an abstract idea', '[[приятелство]], [[семейство]]'], ['-ост', 'a quality', '[[радост]]'], ['-ски', 'relating to', '[[детски]], [[български]]'],
       ['-ичка, -чка', 'small, dear', '[[къщичка]], [[бабичка]], [[чашка]]']]),
   items: `
-пекар|PE-kar|baker|w
+пекар|pe-KAR|baker|w
 писател|pee-SA-tel|writer|w
 приятелство|pree-YA-tel-stvo|friendship|w
 радост|RA-dost|joy|w
@@ -3776,17 +3792,17 @@ addLesson({
     PASSAGE('Кирилицата е азбуката, с която се пише български. Тя се е развила в България в края на IX и началото на X век, в епохата на българските книжовници около Преслав и Охрид. От 2007 г. кирилицата е третата официална азбука на Европейския съюз, след латиницата и гръцката. Всяка година на 24 май българите празнуват Деня на българската азбука, просветата и културата и на славянската писменост. В много градове има тържествени шествия, а учениците носят цветя.',
       'Cyrillic is the alphabet in which Bulgarian is written. It developed in Bulgaria at the end of the 9th and the beginning of the 10th century, in the era of the Bulgarian scholars around Preslav and Ohrid. Since 2007 Cyrillic has been the third official script of the European Union, after Latin and Greek. Every year on 24 May, Bulgarians celebrate the Day of the Bulgarian Alphabet, Education and Culture, and of Slavonic Literature. In many towns there are festive processions, and pupils bring flowers.') +
     H('2. The Rose Valley') +
-    PASSAGE('В сърцето на България, между Стара планина и Средна гора, се намира Розовата долина. От векове тук отглеждат маслодайна роза, от която се прави розово масло, ценено по целия свят. Розите цъфтят през май и юни и се берат рано сутрин, преди слънцето да ги стопли. Всяка година в началото на юни в Казанлък се провежда Празник на розата.',
+    PASSAGE('В сърцето на България, между Стара планина и Средна гора, се намира Розовата долина. От векове тук отглеждат маслодайна роза, от която се прави розово масло, ценено по целия свят. Розите цъфтят през май и юни и се берат рано сутрин, преди слънцето да ги стопли. Всяка година в началото на юни в Казанлък се провежда Празникът на розата.',
       'In the heart of Bulgaria, between the Balkan Mountains and Sredna Gora, lies the Rose Valley. For centuries oil-bearing roses have been grown here, from which rose oil is made, prized all over the world. The roses bloom in May and June and are picked early in the morning, before the sun warms them. Every year at the beginning of June, the Festival of the Rose takes place in Kazanlak.') +
     H('3. Around Shumen') +
     PASSAGE('Шумен е град в североизточна България. Близо до него се намира Мадара, където в скалата е изсечен Мадарският конник, паметник от осми век, включен в списъка на световното наследство на ЮНЕСКО. В същата област са и старите български столици Плиска и Велики Преслав. Който обича историята, ще намери тук много за разглеждане.',
       'Shumen is a town in north-eastern Bulgaria. Near it is Madara, where the Madara Rider is carved into the rock, a monument from the eighth century that is on UNESCO’s World Heritage list. The old Bulgarian capitals Pliska and Veliki Preslav are in the same area too. Anyone who loves history will find plenty to see here.'),
   items: `
-азбука|AZ-boo-ka|alphabet|w
+азбука|az-BOO-ka|alphabet|w
 празнувам|praz-NOO-vam|to celebrate|w
 роза|RO-za|rose|w
 долина|do-LEE-na|valley|w
-столица|sto-LEE-tsa|capital city|w
+столица|STO-lee-tsa|capital city|w
 конник|KON-neek|horseman, rider|w
 скала|ska-LA|rock, cliff|w
 световно наследство||world heritage
@@ -3817,7 +3833,7 @@ addLesson({
 поет|po-ET|poet|w
 автор|AF-tor|author|w
 произведение|pro-eez-ve-DE-nee-e|literary work|w
-метафора|me-ta-FO-ra|metaphor|w
+метафора|me-TA-fo-ra|metaphor|w
 ирония|ee-RO-nee-ya|irony|w
 „Под игото“ е един от най-известните български романи.||“Under the Yoke” is one of the best-known Bulgarian novels.
 Христо Ботев е поет и революционер.||Hristo Botev was a poet and a revolutionary.
@@ -3935,7 +3951,7 @@ Thank you from the bottom of my heart.|Благодаря ви от все съ�
 addLesson({
   id: 'm13l6', mod: 13, level: 'C2', min: 15, ic: '🔬', title: 'Shades of meaning',
   intro: P('At the top level the question is no longer “how do I say it?” but “which word is exactly right?” Bulgarian has many near-synonyms:') +
-    TBL(['Pair', 'The difference'], [
+    TBL(['Words', 'The difference'], [
       ['[[знам]] / [[познавам]] / [[умея]]', 'know a fact / know a person or place / know how to'],
       ['[[чакам]] / [[очаквам]]', 'wait / expect'],
       ['[[гледам]] / [[виждам]] / [[поглеждам]]', 'watch, look / see / glance'],
@@ -4008,7 +4024,7 @@ Give me a call tonight.|Звънни ми довечера.||
 addLesson({
   id: 'm14l2', mod: 14, level: 'B2', min: 14, ic: '🔁', title: 'Clitic doubling and clitic order',
   intro: P('Bulgarian often **repeats** an object with a short pronoun, especially when the object comes first: [[Книгата я прочетох.]] (“The book, I read it.”). This is called clitic doubling, and it is everywhere in real speech.') +
-    P('When several short words meet, the order is fixed: **не** → helper (**ще, съм**) → **to whom** (ми, ти, му…) → **what** (го, я, ги…). So: [[Ще ти го дам.]] (I’ll give it to you), [[Не ми го давай.]] (Don’t give it to me).'),
+    P('When several short words meet, the order is fixed: **не** → helper (**ще, съм**) → **to whom** (ми, ти, му…) → **what** (го, я, ги…). So: [[Ще ти го дам.]] (I’ll give it to you), [[Не ми го давай.]] (Don’t give it to me). Exception: **е** (“is / has”) goes last: [[Дал ми го е.]] [[Не ми го е дал.]]'),
   items: `
 Книгата я прочетох вчера.||I read the book yesterday. (the book, I read it)
 На Мария ѝ казах всичко.||I told Maria everything.
@@ -4109,7 +4125,7 @@ addLesson({
 `,
   gq: `
 ___ при нас! (Come, formal)||Come to our place.|Елате|Ела,Идвам,Идват|“Елате” is the formal / plural command from ела.|form
-Не ___ така. (talk)||Don’t talk like that.|говори|говориш,говоря,говорят|After не we use the informal command: говори.|form
+Не ___ така. (talk)||Don’t talk like that.|говори|говориш,говоря,говорят|Negative command: не + the ongoing verb’s command form: не говори (to one person), не говорете (formal / plural).|form
 ___ ми, моля. (Tell, formal)||Please tell me.|Кажете|Кажи,Казвам,Казва|-те makes a command formal or plural.|form
 `,
   bq: `
@@ -4121,7 +4137,7 @@ Give me the bill.|Дайте ми сметката.||-те marks the formal comm
 addLesson({
   id: 'm14l6', mod: 14, level: 'B1', min: 13, ic: '🔗', title: 'The да-clause and modal verbs',
   intro: P('Bulgarian has **no infinitive**. After modal and helper verbs it uses **да + the present tense**, and the verb agrees with the subject: [[Мога да помогна.]] [[Трябва да тръгвам.]] [[Искам да разбера.]]') +
-    P('When the two verbs have **different subjects**, the да-verb carries the second one: [[Искам ти да дойдеш.]] (I want you to come).'),
+    P('When the two verbs have **different subjects**, the да-verb carries the second subject: [[Искам да дойдеш.]] (I want you to come). Add **ти** only for emphasis: [[Искам ти да дойдеш.]] (I want YOU to come).'),
   items: `
 Мога да ти помогна.||I can help you.|inf
 Опитвам се да разбера.||I’m trying to understand.
@@ -4130,7 +4146,7 @@ addLesson({
 Мисля да отида утре.||I’m thinking of going tomorrow.
 Успях да стигна навреме.||I managed to arrive on time.
 Не смея да попитам.||I don’t dare to ask.
-Искам ти да дойдеш с мен.||I want you to come with me.|inf
+Искам ти да дойдеш с мен.||I want you to come with me.|inf|Emphatic (“I want YOU…”). Neutral: Искам да дойдеш с мен.
 Иска ми се да пътувам.||I feel like travelling.||Literally: “it wants itself to me”.
 Налага се да чакаме.||We have to wait.
 Как да не се радвам!||How could I not be glad!
@@ -4138,7 +4154,7 @@ addLesson({
   gq: `
 Опитвам се ___ разбера. (to)||I’m trying to understand.|да|ще,ли,не|After опитвам се we use да + the present.|cloze
 Трябва да ___. (I go)||I have to go.|тръгвам|тръгване,тръгнал,тръгнах|After да the verb keeps its personal form: тръгвам.|form
-Искам ти ___ дойдеш с мен. (to)||I want you to come with me.|да|ще,че,ли|Different subjects: искам ти да дойдеш.|cloze
+Искам ти ___ дойдеш с мен. (to)||I want you to come with me.|да|ще,че,ли|The да-verb shows the second subject: искам (ти) да дойдеш.|cloze
 `,
   bq: `
 I have to go.|Трябва да тръгвам.||Трябва да + the verb in the right person.
@@ -4156,7 +4172,7 @@ addLesson({
 Пет души са в стаята.||Five people are in the room.
 Една четвърт от тортата||a quarter of the cake
 Три четвърти||three quarters
-Двайсет процента отстъпка||twenty percent discount
+Двайсет процента отстъпка||twenty per cent discount
 Живея на втория етаж.||I live on the second floor.
 Това е третият ми опит.||This is my third attempt.
 `,
@@ -4295,7 +4311,7 @@ addLesson({
 В случай че закъснея, не ме чакайте.||In case I’m late, don’t wait for me.|for
 Ако не беше ти, нямаше да успея.||If it weren’t for you, I wouldn’t have managed.|inf
 Независимо от времето ще тръгнем.||We’ll set off regardless of the weather.
-Дори и да искам, не мога.||Even if I wanted to, I can’t.
+Дори и да искам, не мога.||Even if I wanted to, I couldn’t.
 `,
   gq: `
 ___ да вали, ще дойда. (Even if)||Even if it rains, I’ll come.|Дори|Защото,Затова,Освен|“Дори да” = even if.|cloze
@@ -4372,8 +4388,8 @@ I rarely go to the cinema.|Рядко ходя на кино.||Рядко can st
 
 addLesson({
   id: 'm14l15', mod: 14, level: 'B2', min: 14, ic: '📛', title: 'Nouns II: vocative, odd plurals, loanwords',
-  intro: P('When you **call** someone, many nouns change. Masculine: **-е** or **-о** ([[Иван → Иване]], [[Тодор → Тодоре]], [[Петър → Петре]], [[брат → брате]]). Feminine and family: **-о** ([[Мария → Марийо]], [[мама → мамо]], [[баба → бабо]], [[сестра → сестро]]). This vocative is warm and very Bulgarian.') +
-    P('Odd plurals to know: [[човек → хора]], [[дете → деца]], [[око → очи]], [[ухо → уши]], [[ръка → ръце]]. Loanwords ending in a vowel stay put: [[такси → таксита]], [[меню → менюта]], [[кафе → кафета]].'),
+  intro: P('When you **call** someone, many nouns change. Masculine: usually **-е** ([[Иван → Иване]], [[Тодор → Тодоре]], [[Петър → Петре]], [[брат → брате]]); **-ю** after soft endings ([[приятел → приятелю]], [[учител → учителю]]); **-о** for some nouns in -к ([[глупак → глупако]]). Feminine and family: **-о** ([[Мария → Марийо]], [[мама → мамо]], [[баба → бабо]], [[сестра → сестро]]). This vocative is warm and very Bulgarian, but with women’s names the -о form ([[Марийо]]) can sound familiar or blunt; [[Мария!]] is the safe choice.') +
+    P('Odd plurals to know: [[човек → хора]], [[дете → деца]], [[око → очи]], [[ухо → уши]], [[ръка → ръце]]. Loanwords ending in a vowel keep it and add **-та**: [[такси → таксита]], [[меню → менюта]], [[кафе → кафета]].'),
   items: `
 Тодоре, ела тук!||Todor, come here!|inf
 Мамо, къде си?||Mum, where are you?|inf
@@ -4388,7 +4404,7 @@ addLesson({
 Три менюта, моля.||Three menus, please.
 `,
   gq: `
-___, ела тук! (Todor)||Todor, come here!|Тодоре|Тодор,Тодора,Тодори|Calling a man by name takes -е: Тодоре.|form
+___, ела тук! (Todor)||Todor, come here!|Тодоре|Тодоро,Тодора,Тодори|Calling a man by name often takes -е: Тодоре (plain Тодор is also heard).|form
 ___, къде си? (Mum)||Mum, where are you?|Мамо|Мама,Мами,Маме|Calling a woman close to you takes -о: Мамо.|form
 ___ играят навън. (The children)||The children are playing outside.|Децата|Дете,Детето,Деца|Plural with “the”: децата.|form
 `,
@@ -4401,16 +4417,16 @@ Mum, where are you?|Мамо, къде си?||
 addLesson({
   id: 'm14l16', mod: 14, level: 'C1', min: 14, ic: '✒️', title: 'Spelling and punctuation',
   intro: P('Bulgarian spelling is mostly phonetic, with a handful of traps:') +
-    UL(['**във / със** (not в / с) before words starting with **в, ф** or **с, з**: [[във Варна]], [[със сестра ми]].', '**по-** and **най-** take a hyphen: [[по-добре]], [[най-добре]]. **Не** is a separate word before verbs: [[не знам]].', 'Commas go before **че, който, защото, но, а, обаче, затова** and between clauses, but not before a plain **и**.', 'Quotation marks are „ “. Capitals: names and the first word of a sentence. **Вие / Ви** are capitalised only in formal letters.', 'Final **-ът / -ят** is the masculine “the”: градът, учителят.']),
+    UL(['**във / със** (not в / с) before words starting with **в, ф** or **с, з**: [[във Варна]], [[със сестра ми]].', '**по-** and **най-** take a hyphen: [[по-добре]], [[най-добре]]. **Не** is a separate word before verbs: [[не знам]].', 'Commas go before **че, който, защото, но, а, обаче, затова** and between clauses, but not before a plain **и**.', 'Quotation marks are „ “. Capitals: names and the first word of a sentence. **Вие / Ви / Ваш** are capitalised when you politely address one person in writing (letters, emails, forms). When writing to several people or a company (**Уважаеми господа**), write **ви / вашата** in lowercase.', 'Final **-ът / -ят** is the masculine “the”: градът, учителят.']),
   items: `
 във Варна||in Varna|w|“Във” before в or ф.
 със съпруга ми||with my husband|w|“Със” before с or з.
 по-добре||better (adverb)|w|По- and най- take a hyphen.
 най-добре||best (adverb)|w
 Кажи ми, че ще дойдеш.||Tell me you’ll come.|inf|Comma before че.
-Не знам къде е, но ще проверя.||I don’t know where it is, but I’ll check.|Comma before но.
-Мъжът, който живее тук, е лекар.||The man who lives here is a doctor.|Commas around the който-clause.
-Той каза: „Ела утре.“||He said: “Come tomorrow.”|Bulgarian quotation marks are „ “.
+Не знам къде е, но ще проверя.||I don’t know where it is, but I’ll check.||Comma before но.
+Мъжът, който живее тук, е лекар.||The man who lives here is a doctor.||Commas around the който-clause.
+Той каза: „Ела утре.“||He said: “Come tomorrow.”||Bulgarian quotation marks are „ “.
 `,
   gq: `
 ___ Варна е топло. (In)||It’s warm in Varna.|Във|В,На,Със|Before a word starting with в or ф, use във.|form
@@ -4463,7 +4479,7 @@ addLesson({
 Ами сега?||Well, what now?
 Чак сега разбрах.||Only now did I understand.
 Поне опитай.||At least try.|inf
-Едва се събудих.||I’d only just woken up.
+Едва се събудих.||I could barely wake up.
 Даже не ми се обади.||He didn’t even call me.
 Хем е вкусно, хем е евтино.||It’s both tasty and cheap.
 `,
@@ -4521,7 +4537,7 @@ addLesson({
 `,
   gq: `
 ___ тази дума вчера. (I learned)||I learned this word yesterday.|Научих|Уча,Ще уча,Учех|A finished, one-time result: научих.|form
-Ще се ___ утре. (come back)||I’ll come back tomorrow.|върна|връщам,връщане,върнал|After ще we use the finished verb: ще се върна.|form
+Ще се ___ утре. (come back)||I’ll come back tomorrow.|върна|връщам,връщане,върнал|For a single, completed action in the future, use the finished verb: ще се върна.|form
 Уча български ___ месец. (for)||I’ve been studying Bulgarian for a month.|от|на,за,с|“От месец” = for a month, up to now.|cloze
 `,
   bq: `
@@ -4567,7 +4583,7 @@ I go to bed around eleven.|Лягам си около единайсет.||
 
 addLesson({
   id: 'm15l2', mod: 15, level: 'B1', min: 12, ic: '🏠', title: 'Home and household',
-  intro: P('Rooms, furniture and appliances. Remember that Bulgarians count the floors of a building from the ground floor (**партер**), so “the third floor” is **третият етаж**.'),
+  intro: P('Rooms, furniture and appliances. Floor numbering varies: in many blocks the ground floor is already **първи етаж**, while some buildings call it **партер** and start **първи етаж** one level up. Check which one people mean.'),
   items: `
 кухня|KOOKH-nya|kitchen|w
 хол|KHOL|living room|w
@@ -4656,7 +4672,7 @@ addLesson({
 диплома|dee-PLO-ma|diploma|w
 домашно|do-MASH-no|homework|w
 тетрадка|te-TRAT-ka|notebook|w
-молив|mo-LEEF|pencil|w
+молив|MO-leef|pencil|w
 клас|KLAS|class, year group|w
 повтарям|pof-TA-ryam|I revise, I repeat|w
 Утре имам изпит по история.||Tomorrow I have a history exam.
@@ -4759,7 +4775,7 @@ addLesson({
 притеснен|pree-tes-NEN|worried|w
 спокоен|spo-KO-en|calm|w
 доволен|do-VO-len|satisfied, pleased|w
-гордея се|GOR-de-ya se|I’m proud|w
+гордея се|gor-DE-ya se|I’m proud|w
 смел|SMEL|brave|w
 мил|MEEL|kind, sweet|w
 любезен|lyoo-BE-zen|polite, courteous|w
@@ -4894,7 +4910,7 @@ addLesson({
   items: `
 отпадъци|ot-PA-duh-tsee|waste, rubbish|w
 енергия|e-NER-gee-ya|energy|w
-пестя|PES-tya|I save (money, energy)|w
+пестя|pes-TYA|I save (money, energy)|w
 изхвърлям|ees-KHVUHR-lyam|I throw away|w
 околна среда||the environment
 замърсяване||pollution
@@ -4986,7 +5002,7 @@ addLesson({
   intro: P('Money talk at B2: rent, loans, tax and inflation. Since 2026 prices in Bulgaria are in **euro**, so you’ll see **евро** and **евроцента** (or **цента**) everywhere.'),
   items: `
 печалба|pe-CHAL-ba|profit|w
-загуба|za-GOO-ba|loss|w
+загуба|ZA-goo-ba|loss|w
 данък|DA-nuhk|tax|w
 инфлация|een-FLA-tsee-ya|inflation|w
 кредит|kre-DEET|credit, loan|w
@@ -5027,7 +5043,7 @@ addLesson({
 фестивал|fes-tee-VAL|festival|w
 традиция|tra-DEE-tsee-ya|tradition|w
 фолклор|fol-KLOR|folklore|w
-носия|NO-see-ya|folk costume|w
+носия|no-SEE-ya|folk costume|w
 хоро|kho-RO|horo (circle dance)|w
 гайда|GAY-da|bagpipe|w
 кавал|ka-VAL|kaval (wooden flute)|w
@@ -5086,7 +5102,7 @@ addLesson({
 империя|eem-PE-ree-ya|empire|w
 освобождение|os-vo-bo-ZHDE-nee-e|liberation|w
 независимост|ne-za-VEE-see-most|independence|w
-въстание|VUHS-ta-nee-e|uprising|w
+въстание|vuhs-TA-nee-e|uprising|w
 революция|re-vo-LYOO-tsee-ya|revolution|w
 Първото българско царство е основано през 681 г.||The First Bulgarian Kingdom was founded in 681.
 Османското владичество продължи до 1878 г.||Ottoman rule lasted until 1878.
@@ -5098,7 +5114,7 @@ addLesson({
 `,
   gq: `
 Първото българско царство е основано през ___ г. (681)||The First Bulgarian Kingdom was founded in 681.|681|1878,1908,1885|The traditional founding date is 681.|cloze
-Ден на Освобождението е на ___ март. (the 3rd)||Liberation Day is on 3 March.|3|1,6,24|Liberation Day is 3 March.|cloze
+Денят на Освобождението е на ___ март. (the 3rd)||Liberation Day is on 3 March.|3|1,6,24|Liberation Day is 3 March.|cloze
 Османското владичество продължи до ___ г. (1878)||Ottoman rule lasted until 1878.|1878|681,1908,2007|Ottoman rule ended in 1878.|cloze
 `,
   bq: `
@@ -5145,7 +5161,7 @@ The approach is new and promising.|Подходът е нов и перспек�
 
 addLesson({
   id: 'm15l19', mod: 15, level: 'C1', min: 14, ic: '🧩', title: 'Strong collocations',
-  intro: P('Natives choose certain verbs with certain nouns, and nothing else sounds right. Learn these as ready-made pairs: Bulgarians **вземат** a decision (not “make”), **губят** time, **нося** responsibility.'),
+  intro: P('Natives choose certain verbs with certain nouns, and nothing else sounds right. Learn these as ready-made pairs: Bulgarians **вземат** a decision (not “make”), **губят** time, **носят** responsibility.'),
   items: `
 вземам решение||to make a decision|w
 поемам риск||to take a risk|w
@@ -5212,10 +5228,10 @@ The guarantee is for two years.|Гаранцията е за две години
 
 addLesson({
   id: 'm15l21', mod: 15, level: 'C2', min: 14, ic: '🌄', title: 'Literary and poetic words',
-  intro: P('Poetry, folk songs and literary prose use words you rarely hear in conversation: **изгрев, залез, зора, жътва, орел, въздишка**. Recognising them lets you read Bulgarian literature and understand folk songs.') +
+  intro: P('Poetry, folk songs and literary prose return again and again to a few images: **изгрев, залез, зора, жътва, орел, въздишка**. Some are everyday words; others, like **зора**, **хайдутин** and **иго**, you will mostly meet in books and songs. Recognising them lets you read Bulgarian literature and understand folk songs.') +
     TIP('Many of these words are shared with the folk songs sung at weddings and on name days, so you will meet them at the family table too.'),
   items: `
-изгрев||sunrise|w|Poetic.
+изгрев||sunrise|w
 залез||sunset|w
 зора||dawn, daybreak|w|Poetic.
 жътва||harvest (of grain)|w
@@ -5223,7 +5239,7 @@ addLesson({
 въздишка||sigh|w
 хайдутин||haiduk, outlaw (a folk hero)|w
 иго||yoke|w|Also the title word of Vazov’s novel “Под игото”.
-Изгревът над Балкана е красив.||The sunrise over the Balkan mountains is beautiful.
+Изгревът над Балкана е красив.||The sunrise over the Balkan Mountains is beautiful.
 Хайдутите са герои в народните песни.||Haiduks are heroes in folk songs.
 Историята оставя следи в езика и културата.||History leaves its mark on the language and culture.
 Жътвата започва през юли.||The harvest begins in July.
@@ -5233,7 +5249,7 @@ addLesson({
 `,
   gq: `
 Орелът се ___ над планината. (soars)||The eagle soars above the mountain.|рее|рея,реят,реем|One eagle, so the 3rd-person form: рее се.|form
-Изгревът над ___ е красив. (the Balkan Mountains)||The sunrise over the Balkan mountains is beautiful.|Балкана|Балкан,Балкани,Балканът|After a preposition, the short “the” form: Балкана.|form
+Изгревът над ___ е красив. (the Balkan Mountains)||The sunrise over the Balkan Mountains is beautiful.|Балкана|Балкан,Балкани,Балканът|After a preposition, the short “the” form: Балкана.|form
 `,
   bq: `
 The harvest begins in July.|Жътвата започва през юли.||
@@ -5255,13 +5271,13 @@ addLesson({
 селфи||selfie (from English)|w
 онлайн||online (from English)|w
 Много български думи идват от турски.||Many Bulgarian words come from Turkish.
-Думата „чорба“ има турски произход.||The word “chorba” has Turkish origin.
+Думата „чорба“ има турски произход.||The word “chorba” is of Turkish origin.
 Новите заемки идват най-често от английски.||New loanwords most often come from English.
 Езикът се променя, но основата остава славянска.||The language changes, but its core remains Slavic.
 Стари и нови думи живеят заедно в езика.||Old and new words live side by side in the language.
 `,
   gq: `
-Думата „чорба“ има ___ произход. (Turkish)||The word “chorba” has Turkish origin.|турски|руски,френски,гръцки|Чорба comes from Turkish.|form
+Думата „чорба“ има ___ произход. (Turkish)||The word “chorba” is of Turkish origin.|турски|руски,френски,гръцки|Чорба comes from Turkish.|form
 Новите заемки идват най-често от ___. (English)||New loanwords most often come from English.|английски|турски,гръцки,руски|Recent loanwords mostly come from English.|cloze
 `,
   bq: `
@@ -5324,7 +5340,7 @@ First beat the eggs.|Първо разбий яйцата.||
 
 addLesson({
   id: 'm16l3', mod: 16, level: 'B1', min: 12, ic: '💌', title: 'A postcard from Velingrad',
-  intro: P('A short, warm postcard. Velingrad is a spa town in the Rhodope mountains, famous for its mineral springs.') +
+  intro: P('A short, warm postcard. Velingrad is a spa town in the Rhodope Mountains, famous for its mineral springs.') +
     PASSAGE('Здравей, мамо! Пиша ти от Велинград. Времето е слънчево, но сутрин е студено. Хотелът е уютен, а храната е много вкусна. Вчера се къпахме в топлите минерални басейни и се чувствам като нова. Утре ще се разходим в парка и ще пием билков чай. Липсвате ми! Целувки.',
       'Hello, Mum! I’m writing to you from Velingrad. The weather is sunny, but it’s cold in the morning. The hotel is cosy and the food is very tasty. Yesterday we bathed in the warm mineral pools and I feel like new. Tomorrow we’ll walk in the park and drink herbal tea. I miss you all! Kisses.'),
   items: `
@@ -5474,8 +5490,8 @@ Everyone receives a piece.|Всеки получава парче.||
 addLesson({
   id: 'm16l9', mod: 16, level: 'C1', min: 14, ic: '📄', title: 'A formal request letter',
   intro: P('A short formal letter requesting time off. Notice **Вие / Ви** capitalised in a formal letter, and the fixed opening and closing.') +
-    PASSAGE('Уважаеми господин директор, обръщам се към Вас с молба да ми бъде разрешен отпуск от 20 до 27 декември във връзка със семейно събитие. Работата си ще предам на колегата ми предварително и ще бъда на разположение по телефона при спешна нужда. Предварително благодаря за разбирането. С уважение,',
-      'Dear Director, I am writing to ask that I be granted leave from 20 to 27 December in connection with a family event. I will hand over my work to my colleague in advance and will be available by phone in case of urgent need. Thank you in advance for your understanding. Yours sincerely,'),
+    PASSAGE('Уважаеми господин директор, обръщам се към Вас с молба да ми бъде разрешен отпуск от 20 до 27 декември във връзка със семейно събитие. Работата си ще предам своевременно на колегата си и ще бъда на разположение по телефона при спешна нужда. Предварително благодаря за разбирането. С уважение,',
+      'Dear Director, I am writing to ask that I be granted leave from 20 to 27 December in connection with a family event. I will hand over my work to my colleague in good time and will be available by phone in case of urgent need. Thank you in advance for your understanding. Yours sincerely,'),
   items: `
 обръщам се към||I turn to, I address|w
 разрешен||permitted, granted|w
@@ -5523,7 +5539,7 @@ addLesson({
   id: 'm16l11', mod: 16, level: 'C2', min: 15, ic: '🖋️', title: 'Opinion piece: on simple words',
   intro: P('An op-ed on language and style. The argument turns on abstract nouns (**простота, яснота, точност, обедняване**) and a contrast marked by **обаче**.') +
     PASSAGE('Често чуваме, че езикът трябва да бъде прост и достъпен. Това е вярно, но само наполовина. Простотата е добродетел, когато служи на яснотата; когато обаче измества точността, тя става обедняване. Богатият език не е самоцел и не е показност: той е инструмент, който ни позволява да различаваме нюансите, да назовем това, което чувстваме, и да не го оставим безименно.',
-      'We often hear that language should be simple and accessible. That is true, but only by half. Simplicity is a virtue when it serves clarity; when, however, it displaces precision, it becomes impoverishment. A rich language is not an end in itself and not a show: it is an instrument that lets us tell nuances apart, name what we feel, and not leave it nameless.'),
+      'We often hear that language should be simple and accessible. That is only half true. Simplicity is a virtue when it serves clarity; when, however, it displaces precision, it becomes impoverishment. A rich language is not an end in itself and not a show: it is an instrument that lets us tell nuances apart, name what we feel, and not leave it nameless.'),
   items: `
 добродетел||virtue|w
 самоцел||an end in itself|w
@@ -5537,19 +5553,19 @@ addLesson({
 Богатият език не е ___. (an end in itself)||A rich language is not an end in itself.|самоцел|инструмент,добродетел,нюанс|From the text: не е самоцел.|cloze
 Езикът е инструмент за различаване на ___. (nuances)||Language is an instrument for telling nuances apart.|нюансите|числата,буквите,думите|From the text: да различаваме нюансите.|form
 Когато простотата измества точността, тя става ___. (impoverishment)||When simplicity displaces precision, it becomes impoverishment.|обедняване|обогатяване,разбиране,развитие|From the text: тя става обедняване.|cloze
-Това е вярно, но само ___. (by half)||That is true, but only by half.|наполовина|напълно,напред,накрая|From the text: само наполовина.|cloze
+Това е вярно, но само ___. (half)||That is only half true.|наполовина|напълно,напред,накрая|From the text: само наполовина.|cloze
 `,
   bq: `
 Simplicity is a virtue when it serves clarity.|Простотата е добродетел, когато служи на яснотата.||
-That is true, but only by half.|Това е вярно, но само наполовина.||
+That is only half true.|Това е вярно, но само наполовина.||
 `
 });
 
 addLesson({
   id: 'm16l12', mod: 16, level: 'C2', min: 15, ic: '📜', title: 'History: Cyril, Methodius and the alphabet',
   intro: P('A short historical text in a formal register: present-tense narration of the past (the “historical present”), common in Bulgarian history writing. It connects with Module 1: the alphabet you learned first.') +
-    PASSAGE('През IX век братята Константин-Кирил и Методий, родом от Солун, създават глаголицата, за да могат славяните да четат Евангелието на собствения си език. По-късно техни ученици намират убежище в българските земи, където при цар Борис I и неговия син Симеон книжовността процъфтява. Именно в тази среда, в Преслав и Охрид, се оформя и кирилицата, наречена така в чест на Кирил.',
-      'In the 9th century the brothers Constantine-Cyril and Methodius, natives of Thessaloniki, created the Glagolitic alphabet so that the Slavs could read the Gospel in their own language. Later their disciples found refuge in the Bulgarian lands, where under Tsar Boris I and his son Simeon literacy flourished. It was in that setting, in Preslav and Ohrid, that Cyrillic took shape, named in honour of Cyril.'),
+    PASSAGE('През IX век братята Константин-Кирил и Методий, родом от Солун, създават глаголицата, за да могат славяните да четат Евангелието на собствения си език. По-късно техни ученици намират убежище в българските земи, където при княз Борис I и неговия син Симеон книжовността процъфтява. Именно в тази среда, в Преслав и Охрид, се оформя и кирилицата, наречена така в чест на Кирил.',
+      'In the 9th century the brothers Constantine-Cyril and Methodius, natives of Thessaloniki, created the Glagolitic alphabet so that the Slavs could read the Gospel in their own language. Later their disciples found refuge in the Bulgarian lands, where under Prince (Knyaz) Boris I and his son Simeon literacy flourished. It was in that setting, in Preslav and Ohrid, that Cyrillic took shape, named in honour of Cyril.'),
   items: `
 Солун||Thessaloniki|w
 глаголица||the Glagolitic alphabet|w
@@ -5562,7 +5578,7 @@ addLesson({
 Кирил и Методий са родом от ___. (Thessaloniki)||Cyril and Methodius were natives of Thessaloniki.|Солун|Охрид,Преслав,Шумен|From the text: родом от Солун.|cloze
 Те създават ___. (the Glagolitic alphabet)||They created the Glagolitic alphabet.|глаголицата|кирилицата,латиницата,гръцката|From the text: създават глаголицата.|form
 Техни ученици намират убежище в българските ___. (lands)||Their disciples found refuge in the Bulgarian lands.|земи|градове,села,планини|From the text: в българските земи.|form
-При цар Борис I и сина му Симеон книжовността ___. (flourished)||Under Tsar Boris I and his son Simeon literacy flourished.|процъфтява|упада,спира,започва|From the text: книжовността процъфтява.|form
+При княз Борис I и сина му Симеон книжовността ___. (flourished)||Under Prince (Knyaz) Boris I and his son Simeon literacy flourished.|процъфтява|упада,спира,започва|From the text: книжовността процъфтява.|form
 Кирилицата е наречена така в ___ на Кирил. (honour)||Cyrillic is named in honour of Cyril.|чест|помощ,нужда,защита|“В чест на” = in honour of.|cloze
 `,
   bq: `
@@ -5618,7 +5634,7 @@ addLesson({
 `,
   gq: `
 Кандидатствам ___ позицията на проектен мениджър. (for)||I’m applying for the position of project manager.|за|от,със,при|“Кандидатствам за” = I apply for.|cloze
-Прилагам ___ си. (my CV)||I attach my CV.|автобиографията|автобиография,автобиографии,автобиографиите|Short “the” form + си: автобиографията си.|form
+Прилагам ___ си. (my CV)||I attach my CV.|автобиографията|автобиография,автобиографии,автобиографиите|The noun takes “the” (-та), followed by си: автобиографията си.|form
 Имам пет години ___ в управлението на екипи. (experience)||I have five years of experience in managing teams.|опит|опити,опитен,опитвам|“Опит” = experience.|form
 `,
   bq: `
@@ -5630,7 +5646,7 @@ I have five years of experience.|Имам пет години опит.||
 addLesson({
   id: 'm17l3', mod: 17, level: 'B2', min: 14, ic: '📝', title: 'The opinion essay',
   intro: P('A good essay has four parts: **introduction** (your position), **arguments** (на първо място, освен това), **counter-argument** (от друга страна, въпреки това) and **conclusion** (в заключение). Linking words do the heavy lifting.') +
-    PASSAGE('Според мен учението на чужд език трябва да започва рано. На първо място, децата усвояват звуците по-лесно. Освен това ранното учене им дава самочувствие. От друга страна, има опасност да се претоварят, ако уроците са твърде много. Въпреки това смятам, че ползите са повече от рисковете. В заключение, един език е ключ към още един свят.',
+    PASSAGE('Според мен ученето на чужд език трябва да започва рано. На първо място, децата усвояват звуците по-лесно. Освен това ранното учене им дава самочувствие. От друга страна, има опасност да се претоварят, ако уроците са твърде много. Въпреки това смятам, че ползите са повече от рисковете. В заключение, един език е ключ към още един свят.',
       'In my opinion, learning a foreign language should begin early. First of all, children pick up sounds more easily. Besides, early learning gives them confidence. On the other hand, there is a risk of overloading them if there are too many lessons. Even so, I believe the benefits outweigh the risks. In conclusion, a language is a key to another world.'),
   items: `
 На първо място …||First of all …
@@ -5642,7 +5658,7 @@ addLesson({
 Ползите са повече от рисковете.||The benefits outweigh the risks.
 `,
   gq: `
-___ мен учението на чужд език трябва да започва рано. (In my opinion)||In my opinion, learning a foreign language should begin early.|Според|Заради,Вместо,Около|“Според мен” = in my opinion.|cloze
+___ мен ученето на чужд език трябва да започва рано. (In my opinion)||In my opinion, learning a foreign language should begin early.|Според|Заради,Вместо,Около|“Според мен” = in my opinion.|cloze
 На първо ___ децата усвояват звуците по-лесно. (place)||First of all, children pick up sounds more easily.|място|време,нещо,ден|“На първо място” = first of all.|cloze
 ___ това смятам, че ползите са повече от рисковете. (Even so)||Even so, I believe the benefits outweigh the risks.|Въпреки|Защото,Затова,Освен|“Въпреки това” = even so.|cloze
 `,
@@ -5656,7 +5672,7 @@ addLesson({
   id: 'm17l4', mod: 17, level: 'B2', min: 14, ic: '📮', title: 'A formal complaint',
   intro: P('A complaint should be calm, specific and end with what you expect. Keep **вие** forms and fixed phrases.') +
     PASSAGE('Уважаеми господа, пиша ви във връзка със стаята, в която отседнах от 12 до 15 януари. Отоплението не работеше, а на рецепцията не ми предложиха друга стая. Считам, че услугата не отговаря на цената. Очаквам да ми бъде възстановена част от сумата. Предварително благодаря. С уважение,',
-      'Dear Sirs, I am writing to you regarding the room in which I stayed from 12 to 15 January. The heating wasn’t working, and at reception they did not offer me another room. I consider that the service does not match the price. I expect part of the amount to be refunded to me. Thank you in advance. Yours sincerely,'),
+      'Dear Sir or Madam, I am writing to you regarding the room in which I stayed from 12 to 15 January. The heating wasn’t working, and at reception they did not offer me another room. I consider that the service does not match the price. I expect part of the amount to be refunded to me. Thank you in advance. Yours faithfully,'),
   items: `
 Уважаеми господа,||Dear Sirs,|for
 Пиша ви във връзка със …||I am writing to you regarding …|for
