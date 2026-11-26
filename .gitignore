@@ -1,0 +1,14 @@
+# OS / editor files (the repo lives in OneDrive on Windows)
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local tool state
+.netlify/
+.claude/settings.local.json
+node_modules/
+
+# Progress backups exported while testing the app (they contain personal progress)
+Bulgarian-progress-*.json

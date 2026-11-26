@@ -1,0 +1,6 @@
+# Keep LF everywhere: the CSP hashes in netlify.toml are computed over the LF bytes Netlify serves.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary
