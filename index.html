@@ -134,9 +134,9 @@ a.card:active,.tap:active{background:var(--pine-m)}
 .lvl .bar{margin:6px 0}
 
 /* item rows */
-.row{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0 12px;border-top:1px solid var(--line);align-items:center}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0 12px;border-top:1px solid var(--line);align-items:center}
 .row:first-child{border-top:0}
-.r-bg{grid-column:1;display:flex;align-items:center;gap:10px}.r-bg .bg{font-size:1.28rem;line-height:1.25}
+.r-bg{grid-column:1;display:flex;align-items:center;gap:10px;min-width:0}.r-bg .bg{font-size:1.28rem;line-height:1.25;min-width:0;overflow-wrap:anywhere}
 .r-pr{grid-column:1;color:var(--pine-d);font-weight:600}.r-en{grid-column:1;color:var(--ink)}
 .r-note{grid-column:1;color:var(--slate);font-size:.85rem}
 .flagb{grid-column:2;grid-row:1;border:0;background:none;font-size:1.2rem;color:var(--line);cursor:pointer;width:40px;height:40px}
@@ -158,7 +158,7 @@ a.card:active,.tap:active{background:var(--pine-m)}
 .qtop a,.qtop button{border:0;background:none;color:var(--slate);font-size:1.5rem;padding:4px 8px;cursor:pointer}
 .qlabel{color:var(--slate);font-weight:650;margin-bottom:6px}
 .qbig{font-size:1.7rem;font-weight:800;line-height:1.2;margin:4px 0 14px}
-.bgbig{display:flex;align-items:center;gap:12px}.bgbig .bg{font-size:2rem}
+.bgbig{display:flex;align-items:center;gap:12px}.bgbig .bg{font-size:clamp(1.4rem,7vw,2rem);min-width:0;overflow-wrap:anywhere}.bgbig .say{flex:none}
 .qpr{color:var(--pine-d);font-weight:650;margin:-8px 0 12px}
 .qhint{color:var(--slate);margin-bottom:6px}.qsent{font-size:1.5rem;line-height:1.35;margin:4px 0 14px}
 .blank{display:inline-block;min-width:3.2ch;border-bottom:3px solid var(--rose);text-align:center;color:var(--pine-d)}
@@ -177,12 +177,14 @@ a.card:active,.tap:active{background:var(--pine-m)}
 
 /* flashcards */
 .fcw{perspective:1200px;margin:12px 0}
-.fc{position:relative;height:300px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.fc-in{position:absolute;top:0;right:0;bottom:0;left:0;transition:transform .5s;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.fc{position:relative;min-height:300px;height:auto;cursor:pointer;-webkit-user-select:none;user-select:none}
+.fc-in{position:relative;display:grid;min-height:300px;transition:transform .5s;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
 .fc.flip .fc-in{transform:rotateY(180deg)}
-.fc-f,.fc-b{position:absolute;top:0;right:0;bottom:0;left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1.5px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center}
+.fc-f,.fc-b{grid-area:1/1;position:relative;min-width:0;padding-bottom:36px!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1.5px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center}
 .fc-b{transform:rotateY(180deg);background:var(--pine-m);border-color:transparent}
-.fc .bigw{font-size:2.3rem;font-weight:800;line-height:1.2}.fc .tapn{position:absolute;bottom:12px;color:var(--slate);font-size:.8rem}
+/* swap faces at the half-turn too, so the flip works even where backface-visibility is ignored */
+.fc-f,.fc-b{transition:visibility 0s .25s}.fc-b,.fc.flip .fc-f{visibility:hidden}.fc.flip .fc-b{visibility:visible}
+.fc .bigw{font-size:clamp(1.3rem,6vw,2.3rem);overflow-wrap:anywhere;max-width:100%;font-weight:800;line-height:1.2}.fc .tapn{position:absolute;bottom:12px;color:var(--slate);font-size:.8rem}
 .rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .rate .btn{flex-direction:column;gap:0;min-height:56px;font-size:.88rem;padding:6px}
 .fcnav{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--slate);font-size:.9rem}
@@ -524,19 +526,72 @@ const TTS = {
   clean(t) {
     return String(t).replace(/[\u0300-\u036f]/g, '').replace(/\.\.\.|…|___/g, ' ').replace(/\s*\/\s*/g, ', ').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
   },
+  /* iPhone/iPad fixes. Safari can drop speech that is queued straight after cancel(), can garbage-collect an
+     utterance before it plays, and on some iOS versions stays silent when a voice object is set explicitly.
+     So: cancel only when something is playing (and wait a moment after it), keep a reference to the
+     utterance, and if speech hasn't started after a short wait, retry once with just the language set. */
+  ios: typeof navigator !== 'undefined' && (/iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)),
+  cur: null, seq: 0, hinted: false,
   say(text, done) {
     if (!this.ok) { done && done('unsupported'); return; }
     if (!this.has()) { done && done('novoice'); return; }
+    const self = this, id = ++this.seq;
     try {
-      speechSynthesis.cancel();
+      // Safari 17+: a "playback" audio session plays even when the iPhone's Silent switch is on.
+      try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { }
       let v = this.voice, t = this.clean(text);
       if (!v) { v = this.alt; t = t.replace(/ъ/g, 'а').replace(/Ъ/g, 'А').replace(/щ/g, 'шт').replace(/Щ/g, 'Шт'); }
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = (this.voice ? 'bg-BG' : (v.lang || 'ru-RU')); u.voice = v; u.rate = S.set.slow ? 0.55 : 0.85; u.pitch = 1;
-      u.onend = u.onerror = () => done && done('end');
-      speechSynthesis.speak(u);
-      done && done('start');
+      const lang = this.voice ? (v.lang || 'bg-BG') : (v.lang || 'ru-RU'), rate = S.set.slow ? 0.55 : 0.85;
+      let started = false, fin = false, retried = false, timer = 0;
+      const finish = st => { if (fin) return; fin = true; clearTimeout(timer); if (self.seq === id) self.cur = null; done && done(st); };
+      const make = withVoice => {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = lang; if (withVoice) u.voice = v; u.rate = rate; u.pitch = 1;
+        u.onstart = () => { if (u._dead || fin || started) return; started = true; clearTimeout(timer); done && done('start'); self.silentHint(); };
+        u.onend = () => { if (!u._dead) finish('end'); };
+        u.onerror = e => {
+          if (u._dead) return;   // a replaced attempt: its cancel must not end the retry
+          const er = e && e.error;
+          if (er === 'interrupted' || er === 'canceled' || self.seq !== id) { finish('end'); return; }
+          if (!started && !retried) { retry(); return; }
+          finish('error'); self.failHint();
+        };
+        return u;
+      };
+      // If speech hasn't started after ms: retry once, then give up. While the engine reports it is busy
+      // (an online voice still loading, say), keep waiting up to 4 s before treating it as a failure.
+      const watch = (ms, waited) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (fin || started) return;
+          if (self.seq !== id) { finish('end'); return; }
+          const w = (waited || 0) + ms;
+          let busy = false; try { busy = speechSynthesis.speaking; } catch (e) { }
+          if (busy && w < 4000) { watch(1000, w); return; }
+          if (!retried) retry(); else { finish('error'); self.failHint(); }
+        }, ms);
+      };
+      const go = u => { self.cur = u; try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } speechSynthesis.speak(u); };
+      const retry = () => {
+        retried = true;
+        if (self.cur) self.cur._dead = true;
+        try { speechSynthesis.cancel(); } catch (e) { }
+        setTimeout(() => { if (fin || self.seq !== id) return; try { go(make(false)); watch(3000); } catch (e) { finish('error'); } }, 120);
+      };
+      const first = make(true);
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        speechSynthesis.cancel();
+        setTimeout(() => { if (!fin && self.seq === id) { go(first); watch(2000); } }, 80);
+      } else { go(first); watch(2000); }
     } catch (e) { done && done('error'); }
+  },
+  silentHint() {
+    if (!this.ios || this.hinted) return;
+    this.hinted = true;
+    if (typeof toast === 'function') toast('Can’t hear it? Check that Silent mode is off and the volume is up.');
+  },
+  failHint() {
+    if (typeof toast === 'function') toast(this.ios ? 'The voice didn’t play. Turn off Silent mode, turn the volume up, then try again. If it still fails, see Guide → Voice setup.' : 'The voice didn’t play. Check the volume, then try again.');
   }
 };
 
@@ -598,7 +653,7 @@ function levelProgress(lv) {
 
 /* ---------- distractors & question generators ---------- */
 function distractors(it, n) {
-  const seen = {}; seen[norm(it.bg)] = 1; seen[norm(it.en)] = 1;
+  const sk = x => norm(String(x).replace(/\s*\([^)]*\)/g, '')), seen = {}; seen[norm(it.bg)] = 1; seen[norm(it.en)] = 1; seen[sk(it.en)] = 1;
   const same = ALL.filter(x => x.lesson === it.lesson), mod = ALL.filter(x => x.mod === it.mod);
   const out = [];
   [same, mod, ALL].forEach((tier, ti) => {
@@ -606,9 +661,9 @@ function distractors(it, n) {
     shuffle(tier).forEach(c => {
       if (out.length >= n) return;
       if (ti < 2 && c.type !== it.type) return;
-      const k1 = norm(c.bg), k2 = norm(c.en);
-      if (seen[k1] || seen[k2]) return;
-      seen[k1] = 1; seen[k2] = 1; out.push(c);
+      const k1 = norm(c.bg), k2 = norm(c.en), k3 = sk(c.en);
+      if (seen[k1] || seen[k2] || seen[k3]) return;
+      seen[k1] = 1; seen[k2] = 1; seen[k3] = 1; out.push(c);
     });
   });
   return out;
@@ -646,7 +701,7 @@ function mutatePron(pr) {
     }
   });
   const seen = {}; seen[pr] = 1;
-  return out.filter(x => { if (seen[x]) return false; seen[x] = 1; return true; });
+  return out.filter(x => { if (seen[x] || /([a-z])\1\1/i.test(x)) return false; seen[x] = 1; return true; });
 }
 function qPron(it) {
   if (!it.pr) return null;
@@ -703,7 +758,8 @@ function buildQuiz(o) {
   const n = o.n || 10, qs = [];
   let items = shuffle(o.items || []), gq = shuffle(o.gq || []);
   const typ = o.type || 'mixed';
-  const rev = (o.review !== false) ? shuffle(Object.keys(S.srs).filter(id => ITEMS[id] && !(o.items || []).some(x => x.id === id))).slice(0, Math.max(1, Math.round(n * 0.2))) : [];
+  const rev = (o.review !== false) ? shuffle(Object.keys(S.srs).filter(id => ITEMS[id] && !(o.items || []).some(x => x.id === id))).slice(0, Math.ceil(n * 0.3)) : [];
+  const nRev = Math.min(rev.length, Math.ceil(n * 0.3)), nTop = n - nRev;
   const vt = typ === 'mixed' ? VOCAB_TYPES : (VOCAB_TYPES.indexOf(typ) >= 0 ? [typ] : VOCAB_TYPES);
   if (typ === 'gap' || typ === 'grammar') {
     gq = gq.filter(g => typ === 'grammar' ? g.kind === 'form' : g.kind !== 'form'); if (!gq.length) gq = shuffle(o.gq || []);
@@ -711,14 +767,14 @@ function buildQuiz(o) {
   } else if (typ === 'alphabet') {
     shuffle(QL()).slice(0, n).forEach((L, i) => qs.push(i % 2 ? qLetterPick(L) : qLetterSound(L)));
   } else if (typ === 'sounds') {
-    const ps = shuffle(PAIRS); for (let i = 0; i < n && i < ps.length; i++) qs.push(qPair(ps[i], !TTS.has()));
+    let ps = shuffle(PAIRS), pi = 0; for (let i = 0; i < n && PAIRS.length; i++) { if (pi >= ps.length) { const last = ps[ps.length - 1]; ps = shuffle(PAIRS); if (ps.length > 1 && ps[0] === last) ps.push(ps.shift()); pi = 0; } qs.push(qPair(ps[pi++], !TTS.has())); }
   } else {
-    const wantG = typ === 'mixed' ? Math.min(gq.length, Math.round(n * 0.3)) : 0;
+    const wantG = typ === 'mixed' ? Math.min(gq.length, Math.round(nTop * 0.3)) : 0;
     gq.slice(0, wantG).forEach(g => qs.push(qGap(g)));
     let k = 0;
-    while (qs.length < n && k < items.length) { qs.push(itemQuestion(items[k], vt)); k++; }
-    if (qs.length < n && typ === 'mixed') gq.slice(wantG, wantG + (n - qs.length)).forEach(g => qs.push(qGap(g)));
-    rev.slice(0, Math.max(0, n - qs.length) || 0).forEach(id => { const q = itemQuestion(ITEMS[id], vt); q.review = true; qs.push(q); });
+    while (qs.length < nTop && k < items.length) { qs.push(itemQuestion(items[k], vt)); k++; }
+    if (qs.length < nTop && typ === 'mixed') gq.slice(wantG, wantG + (nTop - qs.length)).forEach(g => qs.push(qGap(g)));
+    rev.slice(0, nRev).forEach(id => { const q = itemQuestion(ITEMS[id], vt); q.review = true; qs.push(q); });
   }
   const out = shuffle(qs).slice(0, n);
   return out;
@@ -5860,8 +5916,9 @@ let toastT;
 function toast(m, href) { const t = $('#toast'); t.textContent = m; t.dataset.h = href || ''; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3800); }
 function sayText(text, btn) {
   ui.playing = false;
+  try { document.querySelectorAll('.playing[data-a]').forEach(b => b.classList.remove('playing')); } catch (e) { }
   TTS.say(text, st => {
-    if (btn) { if (st === 'start') btn.classList.add('playing'); if (st === 'end') btn.classList.remove('playing'); }
+    if (btn) { if (st === 'start') btn.classList.add('playing'); if (st === 'end' || st === 'error') btn.classList.remove('playing'); }
     if (st === 'novoice') { ui.vs = 'novoice'; renderSheet(); }
     if (st === 'unsupported') { ui.vs = 'unsupported'; renderSheet(); }
   });
@@ -5967,7 +6024,7 @@ function viewCourse() {
 function viewModule(id) {
   const m = MODS.filter(x => x.id === +id)[0]; if (!m) return viewCourse();
   const ls = lessonsOf(m.id), p = modProgress(m.id);
-  return '<a class="crumb" href="#/course">‹ Course</a><div style="display:flex;gap:14px;align-items:center"><div style="font-size:2.2rem">' + m.ic + '</div><div style="flex:1"><h1 style="margin:0">' + esc(m.t) + '</h1>' + lvChip(m.lv) + '</div>' + ring(p.pct, 56) + '</div>' +
+  return '<a class="crumb" href="#/course">‹ Course</a><div style="display:flex;gap:14px;align-items:center"><div style="font-size:2.2rem">' + m.ic + '</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><h1 style="margin:0">' + esc(m.t) + '</h1>' + lvChip(m.lv) + '</div>' + ring(p.pct, 56) + '</div>' +
     '<div class="card"><b>By the end you can:</b><ul>' + m.out.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul></div>' +
     ls.map(l => '<a class="lrow ' + (lessonDone(l.id) ? 'done' : '') + '" href="#/lesson/' + l.id + '"><div class="no">' + (lessonDone(l.id) ? '✓' : l.no) + '</div><div class="lt"><b>' + l.ic + ' ' + esc(l.title) + '</b><span class="small mut">' + esc(l.level) + ' · ' + l.min + ' min' + (l.items.length ? ' · ' + l.items.length + ' words' : '') + '</span></div></a>').join('');
 }
@@ -6022,7 +6079,7 @@ function viewPractice() {
 }
 
 /* ---------- quiz/session rendering ---------- */
-function startSess(qs, o) { ui.sess = Object.assign({ qs: qs, i: 0, sel: null, score: 0, miss: [], done: false }, o); }
+function startSess(qs, o) { if (!qs || !qs.length) { toast('No questions are available for that yet. Try another topic.'); return false; } ui.sess = Object.assign({ qs: qs, i: 0, sel: null, score: 0, miss: [], done: false }, o); return true; }
 function qHtml(s) {
   const q = s.qs[s.i], ans = s.sel != null, showP = S.set.qp;
   let h = '<div class="qlabel">' + esc(q.label) + (q.review ? '<span class="chip rev">↺ review</span>' : '') + '</div>';
@@ -6066,7 +6123,7 @@ function resultHtml(s) {
 }
 function viewQuiz() {
   const s = ui.sess;
-  if (s && s.route === 'quiz') return s.done ? resultHtml(s) : sessHtml(s);
+  if (s && s.route === 'quiz' && s.qs.length) return s.done ? resultHtml(s) : sessHtml(s);
   const q = ui.qSet;
   const types = [['mixed', 'Mixed (recommended)'], ['en2bg', 'English → Bulgarian'], ['bg2en', 'Bulgarian → English'], ['pron', 'Identify the pronunciation'], ['listen', 'Listening'], ['gap', 'Fill the missing word'], ['grammar', 'Choose the correct form'], ['alphabet', 'Alphabet: letters & sounds'], ['sounds', 'Listen: which word?']];
   return '<a class="crumb" href="#/practice">‹ Practice</a><h1><span aria-hidden="true">❓</span> Quiz</h1><div class="card"><label for="qt">Topic</label><select id="qt" data-ch="qTopic">' + topicOptions(q.topic) + '</select><label for="qy">Question type</label><select id="qy" data-ch="qType">' +
@@ -6185,7 +6242,7 @@ function viewGuide(sec) {
   h += D('iphone', 'Open it on an iPhone', '<div class="box warn"><span class="bi">⚠️</span><div><b>Don’t open it from WhatsApp, Messages, Mail or the Files preview.</b> Those open a preview where the buttons can’t work. Use one of the two ways below.</div></div>' +
     '<p><b>Best: a web link saved to the Home Screen</b></p><ol><li>Open <b>https://bulgarian-handbook.netlify.app/</b> (or the link someone sent you).</li><li>Tap the link. If it opens inside WhatsApp, tap the Safari (compass) icon to open it in <b>Safari</b>.</li><li>In Safari tap <b>Share</b> → <b>Add to Home Screen</b>. <b>Do this before you start learning</b>, and always open the app from that icon: the icon keeps its own progress.</li></ol>' +
     '<p><b>Or: the free Documents app (works offline)</b></p><ol><li>Install <b>Documents by Readdle</b> (free in the App Store).</li><li>In WhatsApp (or Mail, Messages) open the file, tap <b>Share</b>, and choose <b>Documents</b>. Or save it to <b>Files</b> first, then share it to Documents.</li><li>Open <b>Documents</b>, find the file and tap it. It should open inside the app’s own browser, with all buttons working.</li></ol><p class="mut small">If one way misbehaves, try the other. Menu wording changes a little between iOS versions.</p>');
-  h += D('voice', 'Voice setup: hear Bulgarian', '<p>🔊 buttons use your device’s built-in <b>Bulgarian voice</b>. Whether it’s available depends on the device and which voices are installed.</p><ul><li><b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Bulgarian → pick a voice and download it.</li><li><b>Mac:</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices… → Bulgarian.</li></ul><p class="mut small">Then reopen the app and press <b>Test voice</b> in Settings. Menu names change between versions. If no Bulgarian voice is installed, the app shows a message instead of reading Bulgarian with an English voice (it would sound wrong).</p><div class="btns"><a class="btn sm" href="#/settings">Test the voice</a></div>');
+  h += D('voice', 'Voice setup: hear Bulgarian', '<p>🔊 buttons use your device’s built-in <b>Bulgarian voice</b>. Whether it’s available depends on the device and which voices are installed.</p><ul><li><b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Bulgarian → pick a voice and download it.</li><li><b>No sound on iPhone?</b> Turn off <b>Silent mode</b> (the switch or Action button on the side, or the bell in Control Centre) and turn the volume up. Silent mode mutes spoken words in Safari.</li><li><b>Mac:</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices… → Bulgarian.</li></ul><p class="mut small">Then reopen the app and press <b>Test voice</b> in Settings. Menu names change between versions. If no Bulgarian voice is installed, the app shows a message instead of reading Bulgarian with an English voice (it would sound wrong).</p><div class="btns"><a class="btn sm" href="#/settings">Test the voice</a></div>');
   h += D('key', 'Pronunciation key', '<p>Every word has a respelling. The <b>stressed syllable is in CAPITALS</b> and syllables are split by hyphens. We write what you actually hear (for example, <span class="bgw" lang="bg">град</span> = GRAT).</p>' + key + '<p class="mut small">The sounds Ж, Ц, Ч, Ш, Щ, Ъ, Ь, Ю and Я are covered in Module 1.</p>');
   h += D('revision', 'How revision works', '<p>Every word you learn joins your revision list. Right answers push the next review further away (1, 3, 7, 14, then 30 days). A wrong answer brings it back within minutes. Words you keep missing get a ⚑ and are collected on the Review page.</p><p>On flashcards, <b>Easy</b> moves a word on quickly, <b>Needs practice</b> brings it back tomorrow, <b>Difficult</b> brings it back soon.</p>');
   h += D('save', 'Saving and backing up', '<p>Progress saves automatically after everything you do, and is stored twice inside your browser (two separate copies), so it survives restarts and updates.</p><ol><li>Always open the app the <b>same way</b> (same browser or viewer app), or it will look empty.</li><li>Every week or two, open <b>Progress → Saving & backup</b> and tap <b>Save backup file</b>. On an iPhone, <b>Share / save to Files</b> is the easy way.</li><li>To continue on a new device or after clearing the browser: <b>Progress → Open a backup file</b>.</li><li>If a file button does nothing in your viewer, use the <b>backup code</b> (copy and paste) instead.</li></ol><p class="mut small">The app reminds you when it has been a while since your last backup.</p>');
@@ -6318,9 +6375,9 @@ const ACT = {
     if (s.i >= s.qs.length) { if (s.embed) { ui.sess = null; if (s.onEnd) s.onEnd(s); } else finishSess(s); }
     render(); scrollTop(); autoplay();
   },
-  quit() { const s = ui.sess, leave = () => { ui.sess = null; go('#/practice'); }; if (s && s.sel == null && s.i === 0) leave(); else askConfirm('Leave this quiz? Your answers so far are saved.', 'Leave', leave); },
+  quit() { const s = ui.sess, ret = (s && s.ret) || '#/practice', leave = () => { ui.sess = null; go(ret); }; if (s && s.sel == null && s.i === 0) leave(); else askConfirm('Leave this quiz? Your answers so far are saved.', 'Leave', leave); },
   retry() { const s = ui.sess; if (s && s.retry) s.retry(); },
-  endq() { ui.sess = null; },
+  endq(el, e) { ui.sess = null; if (e) e.preventDefault(); go(el.getAttribute('href') || '#/practice'); },
   startQuiz() {
     const q = ui.qSet; let typ = q.type;
     if (typ === 'listen' && !TTS.has()) { typ = 'mixed'; toast('No Bulgarian voice yet, so listening questions are swapped for reading ones.'); }
@@ -6358,7 +6415,8 @@ const ACT = {
   fcEnd() { const rv = ui.fc && ui.fc.review; ui.fc = null; go(rv ? '#/review' : '#/flash'); },
   revfc() { const due = dueIds().length, ids = practiceIds(15); if (!due) toast('Nothing was due, so here is a quick warm-up with your weakest words.'); ui.fc = { ids: ids, i: 0, flip: false, dir: 'bg2en', n: { easy: 0, prac: 0, diff: 0 }, done: false, review: true }; go('#/flash'); scrollTop(); },
   revquiz() {
-    const items = practiceIds(12).map(id => ITEMS[id]).filter(Boolean).slice(0, 10);
+    let items = practiceIds(12).map(id => ITEMS[id]).filter(Boolean).slice(0, 10);
+    if (items.length < 4) items = items.concat(shuffle(ALL.filter(i => i.mod !== 1 && items.indexOf(i) < 0)).slice(0, 10 - items.length));
     const run = () => { startSess(buildQuiz({ items: items, n: Math.min(10, items.length), type: 'mixed', review: false }), { route: 'quiz', title: 'Review quiz', ret: '#/review', retry: run }); go('#/quiz'); scrollTop(); }; run();
   },
   diffcards() { let ids = difficultIds(); if (!ids.length) { ids = practiceIds(12); toast('No flagged words yet, so here is a warm-up with your weakest words. Tap ⚑ on any word to collect it here.'); } ui.fc = { ids: shuffle(ids), i: 0, flip: false, dir: 'bg2en', n: { easy: 0, prac: 0, diff: 0 }, done: false, review: true }; go('#/flash'); scrollTop(); },
@@ -6387,12 +6445,12 @@ const ACT = {
   startDaily() { ACT.dbegin(); },
   dnext() {
     const d = ui.daily; d.step++;
-    if (d.step === 4) startSess(dailyExercise(d.plan), { route: 'daily', embed: true, title: 'Daily exercise', onEnd: () => { d.step = 5; startSess([revisionQuestion(d.plan)], { route: 'daily', embed: true, title: 'Revision', onEnd: () => { d.step = 6; completeDaily(d.plan); } }); } });
+    if (d.step === 4) { startSess(dailyExercise(d.plan), { route: 'daily', embed: true, title: 'Daily exercise', onEnd: () => { d.step = 5; startSess([revisionQuestion(d.plan)], { route: 'daily', embed: true, title: 'Revision', onEnd: () => { d.step = 6; d.cur = null; completeDaily(d.plan); } }); d.cur = ui.sess; } }); d.cur = ui.sess; }
     render(); scrollTop(); if (d.step === 4) autoplay();
   },
   dquit() { askConfirm('Leave today’s challenge? Your progress so far is saved.', 'Leave', () => { ui.daily = null; ui.sess = null; go('#/'); }); },
   dend() { ui.daily = null; },
-  dresume() { const d = ui.daily; if (!d) return; d.step = 3; ACT.dnext(); },
+  dresume() { const d = ui.daily; if (!d) return; if (d.cur && !d.cur.done && d.step >= 4 && d.step <= 5) { ui.sess = d.cur; render(); scrollTop(); autoplay(); return; } d.step = 3; ACT.dnext(); },
   /* backup & misc */
   bkshow() { const t = $('#bk'); t.value = exportCode(); t.select(); },
   bkcopy() {
@@ -6520,7 +6578,9 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'fc') { e.preventDefault(); ACT.flip(); }
   if (e.key === 'Escape' && (ui.sheet || ui.vs || ui.cf)) { ui.sheet = ui.vs = ui.cf = null; renderSheet(); }
 });
-document.addEventListener('input', e => { if (e.target && e.target.id === 'q') { ui.q = e.target.value; const l = $('#plist'); if (l) { l.innerHTML = bgMark(wordsList()); const pc = $('#pcount'), more = l.querySelector('p.center'), n = l.querySelectorAll('.row').length; if (pc) pc.textContent = more ? more.textContent : n ? n + (n === 1 ? ' match' : ' matches') : 'No matches'; } } });
+let nmT = null;
+document.addEventListener('input', e => { const nk = e.target && e.target.dataset && e.target.dataset.ch; if (nk && nk.indexOf('nm:') === 0) { const el = e.target; clearTimeout(nmT); nmT = setTimeout(() => { S.names[nk.slice(3)] = el.value.trim(); save(); }, 300); }
+  if (e.target && e.target.id === 'q') { ui.q = e.target.value; const l = $('#plist'); if (l) { l.innerHTML = bgMark(wordsList()); const pc = $('#pcount'), more = l.querySelector('p.center'), n = l.querySelectorAll('.row').length; if (pc) pc.textContent = more ? more.textContent : n ? n + (n === 1 ? ' match' : ' matches') : 'No matches'; } } });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el && el.id === 'bkin') { const f = el.files && el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => askConfirm('Replace the progress on this device with the progress in this file?', 'Restore', () => { try { importCode(String(r.result)); applyTheme(); toast('Progress restored ✓'); render(); } catch (err) { toast('That file didn’t work: ' + err.message); } }); r.readAsText(f); el.value = ''; return; }

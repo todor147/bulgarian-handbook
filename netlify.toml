@@ -11,7 +11,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'none'; script-src 'sha256-mFY7tcDIfkOpw8V8KtGLhviUzNFLNefE9BE9DJDU+2Q=' 'unsafe-inline'; style-src 'unsafe-inline'; style-src-elem 'sha256-YCsU9YUPXri/A8xvVxu4j0+oqt62lf1sLAc2XHjxYSA='; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'none'; script-src 'sha256-eeLvDXTpqf9HQupSQXBeXg/y2OqL/Vyqf+CZ1Araiz8=' 'unsafe-inline'; style-src 'unsafe-inline'; style-src-elem 'sha256-muOkgcj1UOVTPmaWJ9TfFvEs6B71mbCCPw44151NQPg='; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
     X-Frame-Options = "DENY"
