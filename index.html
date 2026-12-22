@@ -24,7 +24,7 @@
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Todor Aleksandrov">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://bulgarian-handbook.netlify.app/#app","name":"Bulgarian Handbook","alternateName":"Български","url":"https://bulgarian-handbook.netlify.app/","description":"Free Bulgarian course for English speakers: alphabet, 165 lessons, a journey through Bulgarian history, quizzes and spaced review. No sign-up needed.","image":"https://bulgarian-handbook.netlify.app/og-image.png","inLanguage":"en","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@id":"https://todors-portfolio.netlify.app/#person"},"mainEntity":{"@id":"https://bulgarian-handbook.netlify.app/#course"}},{"@type":"Course","@id":"https://bulgarian-handbook.netlify.app/#course","name":"Bulgarian for English speakers","url":"https://bulgarian-handbook.netlify.app/","description":"Learn to read Cyrillic, pronounce, and speak Bulgarian: 17 modules and 165 lessons, plus 14 short chapters on Bulgarian history, with dialogues, quizzes, flashcards, a sentence builder and spaced-repetition review.","inLanguage":"en","about":{"@type":"Language","name":"Bulgarian","alternateName":"bg"},"teaches":["Cyrillic alphabet and pronunciation","Everyday Bulgarian conversation","Bulgarian grammar","Bulgarian vocabulary"],"educationalLevel":"Absolute beginner to C2 (CEFR)","isAccessibleForFree":true,"learningResourceType":"Course","author":{"@id":"https://todors-portfolio.netlify.app/#person"},"provider":{"@id":"https://todors-portfolio.netlify.app/#person"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online"}},{"@type":"Person","@id":"https://todors-portfolio.netlify.app/#person","name":"Todor Aleksandrov","url":"https://todors-portfolio.netlify.app/","sameAs":["https://www.linkedin.com/in/todoraleksandrov/","https://github.com/todor147"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://bulgarian-handbook.netlify.app/#app","name":"Bulgarian Handbook","alternateName":"Български","url":"https://bulgarian-handbook.netlify.app/","description":"Free Bulgarian course for English speakers: alphabet, 165 lessons, a journey through Bulgarian history, quizzes and spaced review. No sign-up needed.","image":"https://bulgarian-handbook.netlify.app/og-image.png","inLanguage":"en","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@id":"https://todors-portfolio.netlify.app/#person"},"mainEntity":{"@id":"https://bulgarian-handbook.netlify.app/#course"}},{"@type":"Course","@id":"https://bulgarian-handbook.netlify.app/#course","name":"Bulgarian for English speakers","url":"https://bulgarian-handbook.netlify.app/","description":"Learn to read Cyrillic, pronounce, and speak Bulgarian: 17 modules and 165 lessons, plus 17 short chapters on Bulgarian history, travel phrases and short stories, with dialogues, quizzes, flashcards, a sentence builder and spaced-repetition review.","inLanguage":"en","about":{"@type":"Language","name":"Bulgarian","alternateName":"bg"},"teaches":["Cyrillic alphabet and pronunciation","Everyday Bulgarian conversation","Bulgarian grammar","Bulgarian vocabulary"],"educationalLevel":"Absolute beginner to C2 (CEFR)","isAccessibleForFree":true,"learningResourceType":"Course","author":{"@id":"https://todors-portfolio.netlify.app/#person"},"provider":{"@id":"https://todors-portfolio.netlify.app/#person"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online"}},{"@type":"Person","@id":"https://todors-portfolio.netlify.app/#person","name":"Todor Aleksandrov","url":"https://todors-portfolio.netlify.app/","sameAs":["https://www.linkedin.com/in/todoraleksandrov/","https://github.com/todor147"]}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌹%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -287,6 +287,11 @@ summary::after{content:"＋"/""}details[open]>summary::after{content:"－"/""}
 @media (min-width:700px){.tlc{display:grid;grid-template-columns:9rem 1fr;gap:0 16px}.tlc>*{grid-column:2}.tlc>.hd{grid-column:1;grid-row:1/4;padding-top:2px}}
 @media (hover:hover){.tlc:hover,.hlink:hover,a.tile:hover,button.tile:hover,.mcard:hover,.lrow:hover,a.card:hover{border-color:var(--pine)}}
 @media (forced-colors:active){.knots i.on,.tl li.done::before{background:CanvasText}}
+/* ---- places ---- */
+.prow{display:flex;gap:8px;margin:8px 0}.prow .lrow{flex:1;min-width:0;margin:0}.pi{flex:none;width:34px;font-size:1.5rem;text-align:center}.lrow .lt .small{display:block}
+.been{flex:none;width:58px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--slate);font-size:.75rem;font-weight:650;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.been span:first-child{font-size:1.25rem;line-height:1.2}
+.been[aria-pressed=true],.btn[data-a=been][aria-pressed=true]{background:var(--pine-m);border-color:var(--pine);color:var(--pine-d)}
 </style>
 </head>
 <body>
@@ -472,9 +477,10 @@ const LEVELS = [
   { id: 'B1', name: 'Early B1: Real conversation', can: ['Give opinions and simple reasons', 'Keep a conversation going on familiar topics', 'Follow normal-speed talk with some effort'] }
 ];
 const LV_ORDER = ['B0', 'A1', 'A2', 'B1'];
-/* module 18 (history) is a side journey: it never counts towards levels, level checks, the daily word list or "course complete" */
+/* side tracks (history, travel, stories) never count towards levels, level checks, the daily word list or "course complete" */
 const HMOD = 18;
-const isCore = x => x.mod !== HMOD;
+const SIDE = { 18: { h: '#/history', all: 'Timeline', next: 'Next chapter' }, 19: { h: '#/travel', all: 'All travel phrases', next: 'Next set' }, 20: { h: '#/stories', all: 'All stories', next: 'Next story' } };
+const isCore = x => !SIDE[x.mod];
 const TAGS = { inf: 'informal', for: 'formal', col: 'colloquial', pol: 'polite', fem: 'if you are a woman', both: 'any speaker' };
 
 const LESSONS = [], LBY = {}, ITEMS = {}, ALL = [], GQ = [], BQ = [], PAIRS = [];
@@ -678,8 +684,8 @@ function lessonDone(id) { return !!(S.lessons[id] && S.lessons[id].done); }
 function modProgress(mod) { const ls = lessonsOf(mod); const d = ls.filter(l => lessonDone(l.id)).length; return { done: d, total: ls.length, pct: ls.length ? Math.round(100 * d / ls.length) : 0 }; }
 function nextLesson() { return LESSONS.filter(l => isCore(l) && !lessonDone(l.id))[0] || null; }
 function nextChapter() { return lessonsOf(HMOD).filter(l => !lessonDone(l.id))[0] || null; }
-/* neighbours inside the same track: the course and the history journey never run into each other */
-function neighbour(l, d) { const t = LESSONS.filter(x => isCore(x) === isCore(l)); return t[t.indexOf(l) + d] || null; }
+/* neighbours inside the same track: the course and the side tracks never run into each other */
+function neighbour(l, d) { const t = LESSONS.filter(x => isCore(l) ? isCore(x) : x.mod === l.mod); return t[t.indexOf(l) + d] || null; }
 /* today's history line: a dated event if there is one, otherwise a word from one of the chapters (changes daily) */
 function histMoment() {
   const d = new Date(), k = dkey().slice(5), day = HDAYS[k];
@@ -1224,16 +1230,16 @@ Excuse me, may I?|Извинете, може ли?|eez-vee-NE-te, MO-zhe lee|
 addLesson({
   id: 'm2l4', mod: 2, level: 'A1', min: 12, ic: '🤷', title: 'When you don’t understand',
   intro: P('These phrases are your lifeline. Use them **early and often**. Bulgarians usually respond warmly to a visitor who is trying, and they’ll slow down.') +
-    TIP('Put **ли** right after the verb (or key word) to turn a statement into a yes/no question: [[Говорите ли английски?|go-vo-REE-te lee ang-LEEY-skee]]. It is the spoken question mark.') +
-    P('Language names are written with a small letter in Bulgarian, and in everyday phrases they look like adverbs: [[говоря български|go-vo-RYA BUHL-gar-skee]] (“I speak Bulgarian”).'),
+    TIP('Put **ли** right after the verb (or key word) to turn a statement into a yes/no question: [[Говорите ли английски?|go-VO-ree-te lee ang-LEEY-skee]]. It is the spoken question mark.') +
+    P('Language names are written with a small letter in Bulgarian, and in everyday phrases they look like adverbs: [[говоря български|go-VO-rya BUHL-gar-skee]] (“I speak Bulgarian”).'),
   items: `
 Не разбирам.|ne raz-BEE-ram|I don’t understand.
 Разбирам.|raz-BEE-ram|I understand.
 Разбрах.|raz-BRAKH|I got it. / I understood.
-Не говоря добре български.|ne go-vo-RYA dob-RE BUHL-gar-skee|I don’t speak Bulgarian well.
-Говоря малко български.|go-vo-RYA MAL-ko BUHL-gar-skee|I speak a little Bulgarian.
-Говорите ли английски?|go-vo-REE-te lee ang-LEEY-skee|Do you speak English? (formal)|for
-Говориш ли английски?|go-vo-REESH lee ang-LEEY-skee|Do you speak English? (informal)|inf
+Не говоря добре български.|ne go-VO-rya dob-RE BUHL-gar-skee|I don’t speak Bulgarian well.
+Говоря малко български.|go-VO-rya MAL-ko BUHL-gar-skee|I speak a little Bulgarian.
+Говорите ли английски?|go-VO-ree-te lee ang-LEEY-skee|Do you speak English? (formal)|for
+Говориш ли английски?|go-VO-reesh lee ang-LEEY-skee|Do you speak English? (informal)|inf
 Какво означава това?|kak-VO oz-na-CHA-va to-VA|What does this mean?
 Какво значи това?|kak-VO ZNA-chee to-VA|What does this mean? (casual)|col
 Как се казва … на български?|kak se KAZ-va … na BUHL-gar-skee|How do you say … in Bulgarian?
@@ -1244,13 +1250,13 @@ addLesson({
 `,
   gq: `
 ___ разбирам.|ne raz-BEE-ram|I don’t understand.|Не|Да,Няма,Моля|Put не before the verb to make it negative.|cloze
-Говоря ___ български.|go-vo-RYA MAL-ko BUHL-gar-skee|I speak a little Bulgarian.|малко|много,добре,бързо|“Малко” = “a little”.|cloze
-Говорите ___ английски?|go-vo-REE-te lee ang-LEEY-skee|Do you speak English?|ли|не,да,се|Ли makes the sentence a yes/no question.|cloze
+Говоря ___ български.|go-VO-rya MAL-ko BUHL-gar-skee|I speak a little Bulgarian.|малко|много,добре,бързо|“Малко” = “a little”.|cloze
+Говорите ___ английски?|go-VO-ree-te lee ang-LEEY-skee|Do you speak English?|ли|не,да,се|Ли makes the sentence a yes/no question.|cloze
 `,
   bq: `
 I don’t understand.|Не разбирам.|ne raz-BEE-ram|The negative не goes right before the verb.
-Do you speak English?|Говорите ли английски?|go-vo-REE-te lee ang-LEEY-skee|Ли comes straight after the word it questions.|Английски ли говорите?
-I speak a little Bulgarian.|Говоря малко български.|go-vo-RYA MAL-ko BUHL-gar-skee|Word order is flexible: you can also put the language first.|Малко български говоря.
+Do you speak English?|Говорите ли английски?|go-VO-ree-te lee ang-LEEY-skee|Ли comes straight after the word it questions.|Английски ли говорите?
+I speak a little Bulgarian.|Говоря малко български.|go-VO-rya MAL-ko BUHL-gar-skee|Word order is flexible: you can also put the language first.|Малко български говоря.
 `
 });
 
@@ -1353,7 +1359,7 @@ addLesson({
   intro: P('This is the lesson that makes Bulgarians smile. Telling people you’re learning their language is the best icebreaker. Expect compliments, correction and food.') +
     NOTE('Don’t apologise for mistakes. Bulgarians are far more impressed that you try than bothered by errors. Ask to be corrected: [[Моля, поправете ме|MO-lya, po-pra-VE-te me]].'),
   items: `
-Говоря английски.|go-vo-RYA ang-LEEY-skee|I speak English.
+Говоря английски.|go-VO-rya ang-LEEY-skee|I speak English.
 Уча български.|OO-cha BUHL-gar-skee|I’m learning Bulgarian.
 Искам да науча български.|EES-kam da na-OO-cha BUHL-gar-skee|I want to learn Bulgarian.
 Разбирам малко.|raz-BEE-ram MAL-ko|I understand a little.
@@ -1367,7 +1373,7 @@ ___ български.|OO-cha BUHL-gar-skee|I’m learning Bulgarian.|Уча|У
 Българският ___ труден.|BUHL-gar-skee-yat e TROO-den|Bulgarian is hard.|е|съм,си,са|Е = “is” (he/she/it/Bulgarian).|form
 `,
   bq: `
-I speak English.|Говоря английски.|go-vo-RYA ang-LEEY-skee|
+I speak English.|Говоря английски.|go-VO-rya ang-LEEY-skee|
 I’m learning Bulgarian.|Уча български.|OO-cha BUHL-gar-skee|No “a” or “the” in Bulgarian here.
 But I like it.|Но ми харесва.|no mee kha-RES-va|Literally “but to-me pleases”.
 `
@@ -1642,7 +1648,7 @@ addLesson({
 Колко е хубаво тук!|KOL-ko e KHOO-ba-vo TOOK|How lovely it is here!
 Много е красиво.|MNO-go e kra-SEE-vo|It’s very beautiful.
 Ти оттук ли си?|tee ot-TOOK lee see|Are you from here?|inf
-Говориш много добре!|go-vo-REESH MNO-go dob-RE|You speak very well!|inf
+Говориш много добре!|go-VO-reesh MNO-go dob-RE|You speak very well!|inf
 Благодаря, още уча.|bla-go-da-RYA, O-shte OO-cha|Thanks, I’m still learning.
 Беше ми приятно.|BE-she mee pree-YAT-no|It was nice (meeting you).
 Ще се видим пак.|shte se VEE-deem PAK|We’ll see each other again.
@@ -1796,7 +1802,7 @@ Mulled wine, please.|Греяно вино, моля.|GRE-ya-no vee-NO MO-lya|Ne
 /* ================= MODULE 5 — Grammar foundations (part 1) ================= */
 addLesson({
   id: 'm5l1', mod: 5, level: 'A1', min: 10, ic: '🧑‍🤝‍🧑', title: 'Personal pronouns',
-  intro: P('Here are the eight pronouns. In Bulgarian you can usually **leave out the subject pronoun**, because the verb ending already shows who is acting. Say [[Говоря английски|go-vo-RYA ang-LEEY-skee]], not “Аз говоря…”, unless you want to stress **I** (“*I* speak English”).') +
+  intro: P('Here are the eight pronouns. In Bulgarian you can usually **leave out the subject pronoun**, because the verb ending already shows who is acting. Say [[Говоря английски|go-VO-rya ang-LEEY-skee]], not “Аз говоря…”, unless you want to stress **I** (“*I* speak English”).') +
     TBL(['English', 'Bulgarian', 'Notes'], [
       ['I', '[[аз|AS]]', ''], ['you (one person you know)', '[[ти|TEE]]', 'informal'], ['he', '[[той|TOY]]', ''], ['she', '[[тя|TYA]]', ''], ['it', '[[то|TO]]', 'for neuter nouns'],
       ['we', '[[ние|NEE-e]]', ''], ['you (formal / several people)', '[[вие|VEE-e]]', 'polite singular too'], ['they', '[[те|TE]]', '']
@@ -1864,7 +1870,7 @@ addLesson({
     TBL(['Gender', 'Usual ending', 'Examples'], [
       ['Masculine', 'a consonant', '[[стол|STOL]] chair, [[град|GRAT]] city, [[човек|cho-VEK]] person'],
       ['Feminine', '-а or -я (also some consonants)', '[[маса|MA-sa]] table, [[жена|zhe-NA]] woman, [[нощ|NOSHT]] night'],
-      ['Neuter', '-о or -е (also -и in loans)', '[[село|se-LO]] village, [[момиче|mo-MEE-che]] girl, [[кафе|ka-FE]] coffee']
+      ['Neuter', '-о or -е (also -и in loans)', '[[село|SE-lo]] village, [[момиче|mo-MEE-che]] girl, [[кафе|ka-FE]] coffee']
     ]) +
     P('Gender matters because **adjectives, “this”, “one” and the past tense** all change to match the noun. Learn each noun with its “this”:') +
     TBL(['Gender', 'This', 'One', 'Two'], [
@@ -1879,7 +1885,7 @@ addLesson({
 човек|cho-VEK|person|w
 книга|KNEE-ga|book|w
 нощ|NOSHT|night|w
-село|se-LO|village|w
+село|SE-lo|village|w
 момиче|mo-MEE-che|girl|w
 момче|mom-CHE|boy|w
 дете|de-TE|child|w
@@ -1890,11 +1896,11 @@ addLesson({
   gq: `
 ___ маса е голяма. (this)|TA-zee MA-sa e go-LYA-ma|This table is big.|Тази|Този,Това,Тези|Маса ends in -а, so it’s feminine: тази.|form
 ___ стол е нов. (this)|TO-zee STOL e NOF|This chair is new.|Този|Тази,Това,Тези|Стол is masculine: този.|form
-___ село е малко. (this)|to-VA se-LO e MAL-ko|This village is small.|Това|Този,Тази,Тези|Село ends in -о, so it’s neuter: това.|form
+___ село е малко. (this)|to-VA SE-lo e MAL-ko|This village is small.|Това|Този,Тази,Тези|Село ends in -о, so it’s neuter: това.|form
 `,
   bq: `
 This table is big.|Тази маса е голяма.|TA-zee MA-sa e go-LYA-ma|Тази matches маса (feminine). Голяма matches too.
-This village is small.|Това село е малко.|to-VA se-LO e MAL-ko|
+This village is small.|Това село е малко.|to-VA SE-lo e MAL-ko|
 `
 });
 
@@ -1905,7 +1911,7 @@ addLesson({
       ['masculine', '[[стол|STOL]]', '[[столът|STO-luht]] (-ът) / [[стола|STO-la]] (-а)'],
       ['masculine (soft ending)', '[[чай|CHAY]]', '[[чаят|CHA-yat]] (-ят)'],
       ['feminine', '[[маса|MA-sa]]', '[[масата|MA-sa-ta]] (-та)'],
-      ['neuter', '[[село|se-LO]]', '[[селото|se-LO-to]] (-то)'],
+      ['neuter', '[[село|SE-lo]]', '[[селото|SE-lo-to]] (-то)'],
       ['plural', '[[маси|MA-see]]', '[[масите|MA-see-te]] (-те)']
     ]) +
     P('**Masculine nouns have two “the” forms**: the long one (-ът / -ят) when the noun is the **subject** ([[Автобусът е тук|af-to-BOO-suht e TOOK]]) and the short one (-а / -я) in other positions ([[Виждам автобуса|VEEZH-dam af-to-BOO-sa]]). In everyday speech many people blur this, but this is the standard rule.') +
@@ -1914,7 +1920,7 @@ addLesson({
 Масата е голяма.|MA-sa-ta e go-LYA-ma|The table is big.
 Столът е нов.|STO-luht e NOF|The chair is new.
 Къде е книгата?|kuh-DE e KNEE-ga-ta|Where is the book?
-Селото е малко.|se-LO-to e MAL-ko|The village is small.
+Селото е малко.|SE-lo-to e MAL-ko|The village is small.
 Момичето е мило.|mo-MEE-che-to e MEE-lo|The girl is kind.
 Автобусът е тук.|af-to-BOO-suht e TOOK|The bus is here.
 Виждам автобуса.|VEEZH-dam af-to-BOO-sa|I see the bus.
@@ -1938,7 +1944,7 @@ addLesson({
     TBL(['Gender', 'Rule', 'Example'], [
       ['masculine', 'most: **-и**; one-syllable words often **-ове**', '[[приятел|pree-YA-tel]] → [[приятели|pree-YA-te-lee]]; [[стол|STOL]] → [[столове|STO-lo-ve]]'],
       ['feminine', '**-а → -и**', '[[жена|zhe-NA]] → [[жени|zhe-NEE]], [[маса|MA-sa]] → [[маси|MA-see]]'],
-      ['neuter', '**-о → -а**, **-е → -ета**', '[[село|se-LO]] → [[села|se-LA]], [[кафе|ka-FE]] → [[кафета|ka-FE-ta]]']
+      ['neuter', '**-о → -а**, **-е → -ета**', '[[село|SE-lo]] → [[села|se-LA]], [[кафе|ka-FE]] → [[кафета|ka-FE-ta]]']
     ]) +
     P('Irregular ones you will use at once: [[човек|cho-VEK]] → [[хора|KHO-ra]] (people) and [[дете|de-TE]] → [[деца|de-TSA]] (children).') +
     P('The plural “the” is **-те** ([[масите|MA-see-te]]) or **-та** for plurals ending in -а ([[децата|de-TSA-ta]], [[селата|se-LA-ta]]).'),
@@ -1996,19 +2002,19 @@ addLesson({
   id: 'm5l7', mod: 5, level: 'A1', min: 14, ic: '⏱️', title: 'Present tense: the three patterns',
   intro: P('Bulgarian verbs fall into three groups, shown by the **“I” form** and the **“you” form**. Learn one example of each and you can conjugate most verbs.') +
     TBL(['', 'чета (to read)', 'говоря (to speak)', 'разбирам (to understand)'], [
-      ['аз', '[[чета|che-TA]]', '[[говоря|go-vo-RYA]]', '[[разбирам|raz-BEE-ram]]'],
-      ['ти', '[[четеш|che-TESH]]', '[[говориш|go-vo-REESH]]', '[[разбираш|raz-BEE-rash]]'],
-      ['той / тя / то', '[[чете|che-TE]]', '[[говори|go-vo-REE]]', '[[разбира|raz-BEE-ra]]'],
-      ['ние', '[[четем|che-TEM]]', '[[говорим|go-vo-REEM]]', '[[разбираме|raz-BEE-ra-me]]'],
-      ['вие', '[[четете|che-TE-te]]', '[[говорите|go-vo-REE-te]]', '[[разбирате|raz-BEE-ra-te]]'],
-      ['те', '[[четат|che-TAT]]', '[[говорят|go-vo-RYAT]]', '[[разбират|raz-BEE-rat]]']
+      ['аз', '[[чета|che-TA]]', '[[говоря|go-VO-rya]]', '[[разбирам|raz-BEE-ram]]'],
+      ['ти', '[[четеш|che-TESH]]', '[[говориш|go-VO-reesh]]', '[[разбираш|raz-BEE-rash]]'],
+      ['той / тя / то', '[[чете|che-TE]]', '[[говори|go-VO-ree]]', '[[разбира|raz-BEE-ra]]'],
+      ['ние', '[[четем|che-TEM]]', '[[говорим|go-VO-reem]]', '[[разбираме|raz-BEE-ra-me]]'],
+      ['вие', '[[четете|che-TE-te]]', '[[говорите|go-VO-ree-te]]', '[[разбирате|raz-BEE-ra-te]]'],
+      ['те', '[[четат|che-TAT]]', '[[говорят|go-VO-ryat]]', '[[разбират|raz-BEE-rat]]']
     ]) +
     TIP('If the “I” form ends in **-ам / -ям** (разбирам, имам, питам), it’s group 3: **-аш, -а, -аме, -ате, -ат**. If it ends in **-а / -я**, check the “you” form: **-еш** (group 1) or **-иш** (group 2).') +
     P('Group 2 verbs end in **-ят** for “they” (говорят) except after ч, ш, ж, щ where it’s **-ат** ([[учат|OO-chat]]).'),
   items: `
-Той говори български.|TOY go-vo-REE BUHL-gar-skee|He speaks Bulgarian.
-Те говорят английски.|te go-vo-RYAT ang-LEEY-skee|They speak English.
-Ние говорим бавно.|NEE-e go-vo-REEM BAV-no|We speak slowly.
+Той говори български.|TOY go-VO-ree BUHL-gar-skee|He speaks Bulgarian.
+Те говорят английски.|te go-VO-ryat ang-LEEY-skee|They speak English.
+Ние говорим бавно.|NEE-e go-VO-reem BAV-no|We speak slowly.
 Аз чета, ти четеш.|as che-TA tee che-TESH|I read, you read.
 Той чете, ние четем.|TOY che-TE NEE-e che-TEM|He reads, we read.
 Вие четете, те четат.|VEE-e che-TE-te te che-TAT|You read, they read.
@@ -2016,14 +2022,14 @@ addLesson({
 Ние знаем, те знаят.|NEE-e ZNA-em te ZNA-yat|We know, they know.
 `,
   gq: `
-Той ___ български. (speaks)|TOY go-vo-REE BUHL-gar-skee|He speaks Bulgarian.|говори|говоря,говориш,говорят|Той/тя/то → the group-2 verb ends in -и.|form
-Те ___ английски. (speak)|te go-vo-RYAT ang-LEEY-skee|They speak English.|говорят|говори,говориш,говорим|Те (they) → -ят.|form
-Ние ___ бавно. (speak)|NEE-e go-vo-REEM BAV-no|We speak slowly.|говорим|говоря,говори,говорят|Ние (we) → -им.|form
+Той ___ български. (speaks)|TOY go-VO-ree BUHL-gar-skee|He speaks Bulgarian.|говори|говоря,говориш,говорят|Той/тя/то → the group-2 verb ends in -и.|form
+Те ___ английски. (speak)|te go-VO-ryat ang-LEEY-skee|They speak English.|говорят|говори,говориш,говорим|Те (they) → -ят.|form
+Ние ___ бавно. (speak)|NEE-e go-VO-reem BAV-no|We speak slowly.|говорим|говоря,говори,говорят|Ние (we) → -им.|form
 Ти ___ книга. (read)|tee che-TESH KNEE-ga|You are reading a book.|четеш|чета,чете,четат|Group 1 verbs: ти → -еш.|form
 `,
   bq: `
-He speaks Bulgarian.|Той говори български.|TOY go-vo-REE BUHL-gar-skee|The ending -и shows “he/she”.
-They speak English.|Те говорят английски.|te go-vo-RYAT ang-LEEY-skee|-ят shows “they”.
+He speaks Bulgarian.|Той говори български.|TOY go-VO-ree BUHL-gar-skee|The ending -и shows “he/she”.
+They speak English.|Те говорят английски.|te go-VO-ryat ang-LEEY-skee|-ят shows “they”.
 `
 });
 
@@ -2064,7 +2070,7 @@ addLesson({
 `,
   gq: `
 ___ кафе. (I drink)|PEE-ya ka-FE|I drink coffee.|Пия|Пиеш,Пие,Пием|The “I” form of пия ends in -я.|form
-Искам да ___ български. (I speak)|EES-kam da go-vo-RYA BUHL-gar-skee|I want to speak Bulgarian.|говоря|говориш,говори,говорим|After да, the verb keeps the person ending: аз → говоря.|form
+Искам да ___ български. (I speak)|EES-kam da go-VO-rya BUHL-gar-skee|I want to speak Bulgarian.|говоря|говориш,говори,говорим|After да, the verb keeps the person ending: аз → говоря.|form
 ___ да тръгвам. (I have to)|TRYAB-va da TRUHG-vam|I have to go.|Трябва|Трябвам,Трябваш,Трябват|Трябва never changes. да + verb carries the person.|cloze
 `,
   bq: `
@@ -2154,7 +2160,7 @@ addLesson({
   items: `
 Голям град|go-LYAM GRAT|A big city
 Голяма къща|go-LYA-ma KUH-shta|A big house
-Голямо село|go-LYA-mo se-LO|A big village
+Голямо село|go-LYA-mo SE-lo|A big village
 Малка стая|MAL-ka STA-ya|A small room
 Нов телефон|NOF te-le-FON|A new phone
 Нова кола|NO-va ko-LA|A new car
@@ -2177,7 +2183,7 @@ Tasty food.|Вкусна храна.|FKOOS-na khra-NA|
 
 addLesson({
   id: 'm5l12', mod: 5, level: 'A1', min: 12, ic: '❓', title: 'Questions and negation',
-  intro: P('**Yes/no questions**: add **ли** right after the word you’re asking about: [[Говориш ли български?|go-vo-REESH lee BUHL-gar-skee]], or just raise your voice at the end.') +
+  intro: P('**Yes/no questions**: add **ли** right after the word you’re asking about: [[Говориш ли български?|go-VO-reesh lee BUHL-gar-skee]], or just raise your voice at the end.') +
     P('**Question words** go first: **какво** what · **кой** who/which · **къде** where · **кога** when · **защо** why · **как** how · **колко** how much/many.') +
     P('**Negation**: **не** goes right before the verb. Bulgarian is happy with **double negatives**: [[Нищо не разбирам|NEE-shto ne raz-BEE-ram]] (“nothing I-don’t-understand”) means “I don’t understand anything”. It isn’t wrong: it’s standard Bulgarian.') +
     WARN('Don’t translate “I don’t have anything” as a single negative. Say [[Нямам нищо|NYA-mam NEE-shto]].'),
@@ -2201,7 +2207,7 @@ addLesson({
   gq: `
 Нищо ___ разбирам.|NEE-shto ne raz-BEE-ram|I don’t understand anything.|не|да,ли,се|Bulgarian uses a double negative: нищо НЕ…|cloze
 ___ е тоалетната?|kuh-DE e to-a-LET-na-ta|Where is the toilet?|Къде|Какво,Кога,Защо|Къде = where.|cloze
-Говориш ___ английски?|go-vo-REESH lee ang-LEEY-skee|Do you speak English?|ли|не,се,да|Ли makes a yes/no question.|cloze
+Говориш ___ английски?|go-VO-reesh lee ang-LEEY-skee|Do you speak English?|ли|не,се,да|Ли makes a yes/no question.|cloze
 `,
   bq: `
 I don’t understand anything.|Нищо не разбирам.|NEE-shto ne raz-BEE-ram|“Нищо” (nothing) + не: double negative is standard.
@@ -3033,15 +3039,15 @@ B|Здравей, Марийо! Аз съм {me}. Приятно ми е.|zdra-V
 A|На мен също. Откъде си?|na men SUH-shto ot-kuh-DE see|Nice to meet you too. Where are you from?
 B|Аз съм от Ирландия. А ти?|as suhm ot eer-LAN-dee-ya a TEE|I’m from Ireland. And you?
 A|Аз съм от Шумен, но живея в София.|as suhm ot SHOO-men no zhee-VE-ya f SO-fee-ya|I’m from Shumen, but I live in Sofia.
-B|Уча български. Още не говоря добре.|OO-cha BUHL-gar-skee O-shte ne go-vo-RYA dob-RE|I’m learning Bulgarian. I don’t speak it well yet.
-A|Говориш много добре!|go-vo-REESH MNO-go dob-RE|You speak very well!
+B|Уча български. Още не говоря добре.|OO-cha BUHL-gar-skee O-shte ne go-VO-rya dob-RE|I’m learning Bulgarian. I don’t speak it well yet.
+A|Говориш много добре!|go-VO-reesh MNO-go dob-RE|You speak very well!
 B|Благодаря! Много ми харесва България.|bla-go-da-RYA MNO-go mee kha-RES-va buhl-GA-ree-ya|Thank you! I like Bulgaria a lot.
 A|Радвам се! Искаш ли да пием кафе?|RAD-vam se EES-kash lee da PEE-em ka-FE|I’m glad! Would you like to have a coffee?
 B|С удоволствие!|s oo-do-VOL-stvee-e|With pleasure!
 ` },
   items: `
 Аз съм от Шумен.|as suhm ot SHOO-men|I’m from Shumen.
-Още не говоря добре.|O-shte ne go-vo-RYA dob-RE|I don’t speak well yet.
+Още не говоря добре.|O-shte ne go-VO-rya dob-RE|I don’t speak well yet.
 С удоволствие!|s oo-do-VOL-stvee-e|With pleasure!
 `,
   gq: ``, bq: `
@@ -5911,17 +5917,17 @@ Dear friends, we have gathered here.|Скъпи приятели, събрали
 
 ;
 /* ================= MODULE 18: Bulgaria through time (history journey, separate from the course path) ================= */
-MODS.push({ id: 18, ic: '📜', t: 'Bulgaria through time', s: 'Learn Bulgarian through its history, in 14 short chapters', lv: 'A1–B1', out: ['Follow Bulgarian history from the Thracians to the euro', 'Read very short Bulgarian texts from chapter 1', 'Recognise the names, dates and places Bulgarians mention'] });
+MODS.push({ id: 18, ic: '📜', t: 'Bulgaria through time', s: 'Learn Bulgarian through its history, in 17 short chapters', lv: 'A1–B1', out: ['Follow Bulgarian history from the Thracians to the euro', 'Read very short Bulgarian texts from chapter 1', 'Recognise the names, dates and places Bulgarians mention'] });
 const HERAS = [
-  { t: 'Beginnings', from: 1, to: 3 },
-  { t: 'Faith, letters and tsars', from: 4, to: 8 },
-  { t: 'Ottoman rule and revival', from: 9, to: 11 },
-  { t: 'Modern Bulgaria', from: 12, to: 14 }
+  { t: 'Beginnings', from: 1, to: 5 },
+  { t: 'Faith, letters and tsars', from: 6, to: 10 },
+  { t: 'Ottoman rule and revival', from: 11, to: 13 },
+  { t: 'War, freedom and modern Bulgaria', from: 14, to: 17 }
 ];
 
 addLesson({
   id: 'm18l1', mod: 18, level: 'A1', min: 10, ic: '🏺', title: 'The Thracians and their gold',
-  hd: 'About 300 BC', sum: 'Wine, horses and a treasure found by three brothers.',
+  hd: '4600 to 300 BC', sum: 'Wine, horses and a treasure found by three brothers.',
   hook: '[[злато|ZLA-to]] means gold. Bulgarian names such as Златка and Златко come from it.',
   intro: P('Long before there was a Bulgaria, the **Thracians** lived on this land. They made wine, bred horses and buried their rulers with gold. The painted tomb at Kazanlak, from the 4th century BC, is one of theirs.') +
     P('On 8 December 1949 three brothers, Pavel, Petko and Mihail Deikov, were digging clay near the town of Panagyurishte. They hit metal. It turned out to be a [[съкровище|suh-KRO-vee-shte]] (treasure): nine vessels of [[злато|ZLA-to]] (gold), most of them for drinking wine, with a total weight of just over six kilos. They are about 2,300 years old.') +
@@ -5953,6 +5959,83 @@ addLesson({
   bq: `
 Where is the museum?|Къде е музеят?|kuh-DE e moo-ZE-yat|The -ят at the end of музеят is “the”.
 This is very old.|Това е много старо.|to-VA e MNO-go STA-ro|Много means “very” before an adjective.
+`
+});
+
+addLesson({
+  id: 'm18l15', mod: 18, level: 'A1', min: 10, ic: '⚓', title: 'Greek ships on the Black Sea',
+  hd: 'From about 610 BC', sum: 'Apollonia, Mesambria and a bronze god as tall as a house.',
+  hook: '[[котва|KOT-va]] is an anchor. It was the badge of ancient Apollonia, today’s Sozopol, and appeared on its coins.',
+  intro: P('While the Thracians ruled inland, Greek sailors were looking for new harbours. Around **610 BC** people from Miletus, in today’s Turkey, built a town on a rocky point by the Black Sea. They named it **Apollonia**, after the god Apollo. In the next century other Greeks, from Megara, settled further north at **Mesambria**.') +
+    P('The two towns were rivals, and both traded with the Thracians: grain, metal and timber from inland for wine, oil and painted pots from Greece. In the 5th century BC Apollonia had a treaty with the Thracian kings.') +
+    P('Apollonia was proud of its bronze statue of Apollo, about 13 metres tall. In **72 BC** the Roman general Lucullus looted the town and shipped the statue to Rome. Apollonia never got its old power back. Mesambria gave in to the Romans, and went on minting its own coins.'),
+  read: `
+Гърците идват с кораби.|GUHR-tsee-te EED-vat s KO-ra-bee|The Greeks come by ship.
+Те строят град до морето.|te stro-YAT GRAT do mo-RE-to|They build a town by the sea.
+Градът се казва Аполония.|gra-DUHT se KAZ-va a-po-LO-nee-ya|The town is called Apollonia.
+Траките продават жито.|TRA-kee-te pro-DA-vat ZHEE-to|The Thracians sell grain.
+Гърците продават вино.|GUHR-tsee-te pro-DA-vat vee-NO|The Greeks sell wine.
+На монетите има котва.|na mo-NE-tee-te EE-ma KOT-va|There is an anchor on the coins.
+Днес градът е Созопол.|DNES gra-DUHT e so-ZO-pol|Today the town is Sozopol.
+`,
+  after: H('The word today') + P('The old names are still there if you listen. **Mesambria** slowly turned into [[Несебър|ne-SE-buhr]]. Apollonia became Sozopolis, “the city of salvation”, and then [[Созопол|so-ZO-pol]]. Its arts festival in September is called **Аполония**.') +
+    H('See it for yourself') + P('Both old towns stand on small peninsulas about an hour apart by car, with Burgas between them. Ancient walls, church ruins and wooden houses share the same few streets.'),
+  items: `
+кораб|KO-rap|ship|w|б sounds like p at the end of a word.
+котва|KOT-va|anchor|w
+остров|OS-trof|island|w
+бряг|BRYAK|shore, coast|w|Plural: брегове.
+пристанище|prees-TA-nee-shte|harbour, port|w
+гръцки|GRUHTS-kee|Greek|w
+продавам|pro-DA-vam|I sell|w
+Градът е до морето.|gra-DUHT e do mo-RE-to|The town is by the sea.
+`,
+  gq: `
+На монетите има ___. (an anchor)|na mo-NE-tee-te EE-ma KOT-va|There is an anchor on the coins.|котва|куче,крепост,роза|Котва = anchor.|cloze
+Градът е до ___. (the sea)|gra-DUHT e do mo-RE-to|The town is by the sea.|морето|море,морета,моретата|До морето = by the sea. The ending -то is “the”.|form
+Гърците ___ вино. (sell)|GUHR-tsee-te pro-DA-vat vee-NO|The Greeks sell wine.|продават|продавам,продава,продаваш|“They” takes -ат: продават.|form
+`,
+  bq: `
+The town is by the sea.|Градът е до морето.|gra-DUHT e do mo-RE-to|До means both “by” and “to”.|До морето е градът.
+They build a town.|Те строят град.|te stro-YAT GRAT|No word for “a” is needed.|Град строят те.|строи
+`
+});
+
+addLesson({
+  id: 'm18l16', mod: 18, level: 'A1', min: 10, ic: '👤', title: 'The king with the bronze face',
+  hd: 'About 480 to 280 BC', sum: 'The Odrysian kings, a town under water and the tomb of Seuthes III.',
+  hook: '[[глава|gla-VA]] means head, and also a chapter in a book. This chapter has a bronze one.',
+  intro: P('The Thracians were many tribes. Soon after 480 BC a king called Teres brought a large part of them together. His people were the **Odrysians**. His son Sitalces became an ally of Athens in 431 BC, and the Greek historian Thucydides wrote that no kingdom in Europe between the Ionian Sea and the Black Sea was richer.') +
+    P('About a century later, after the armies of Macedon had broken that power, **Seuthes III** ruled a smaller kingdom in the Rose Valley. Around 320 BC he built a town and named it after himself: Seuthopolis. Archaeologists found it in 1948, just as a reservoir was being built there. They had six years to study it. Then the water rose, and it is still down there.') +
+    P('In **2004** Georgi Kitov’s team opened a big mound near the town of Shipka. In front of the entrance someone had buried a life-like bronze head of a bearded man. Inside were a horse, a gold wreath of oak leaves, a gold wine cup and a helmet with the name Seuthes on it.'),
+  read: `
+Севт е тракийски цар.|SEFT e tra-KEEY-skee TSAR|Seuthes is a Thracian king.
+Той строи нов град.|TOY stro-EE NOF GRAT|He builds a new town.
+Градът носи неговото име.|gra-DUHT NO-see NE-go-vo-to EE-me|The town has his name.
+Царят има златен венец и хубав кон.|TSA-ryat EE-ma ZLA-ten ve-NETS ee KHOO-baf KON|The king has a gold wreath and a fine horse.
+Днес градът е под водата.|DNES gra-DUHT e pod vo-DA-ta|Today the town is under the water.
+Бронзовата глава е в музея.|BRON-zo-va-ta gla-VA e v moo-ZE-ya|The bronze head is in the museum.
+`,
+  after: H('The word today') + P('A burial mound is a [[могила|mo-GEE-la]]. There are thousands of them in Bulgaria, and the word is in many place names. In books, look for [[Глава първа|gla-VA PUHR-va]]: Chapter One.') +
+    H('See it for yourself') + P('The mounds around Kazanlak and Shipka are often called the Valley of the Thracian Kings. At Starosel, further west, you can go inside a Thracian temple built under a mound.'),
+  items: `
+могила|mo-GEE-la|burial mound|w
+гроб|GROP|grave|w
+венец|ve-NETS|wreath|w
+вода|vo-DA|water|w
+археолог|ar-khe-o-LOK|archaeologist|w|г sounds like k at the end of a word.
+вътре|VUH-tre|inside|w
+Какво има вътре?|kak-VO EE-ma VUH-tre|What’s inside?
+Как се казва градът?|kak se KAZ-va gra-DUHT|What is the town called?
+`,
+  gq: `
+Днес градът е под ___. (the water)|DNES gra-DUHT e pod vo-DA-ta|Today the town is under the water.|водата|земята,църквата,кулата|Вода = water, водата = the water.|cloze
+Той ___ нов град. (builds)|TOY stro-EE NOF GRAT|He builds a new town.|строи|строя,строиш,строят|“He” takes the short ending: строи.|form
+Царят има ___ венец. (gold)|TSA-ryat EE-ma ZLA-ten ve-NETS|The king has a gold wreath.|златен|златна,златно,златни|Венец is masculine: златен венец.|form
+`,
+  bq: `
+What’s inside?|Какво има вътре?|kak-VO EE-ma VUH-tre|Literally “what is there inside?”||имам
+What is the town called?|Как се казва градът?|kak se KAZ-va gra-DUHT|The same question works for people: Как се казва?|Градът как се казва?|град
 `
 });
 
@@ -6340,6 +6423,48 @@ He is a poet and a hero.|Той е поет и герой.|TOY e po-ET ee ge-ROY
 });
 
 addLesson({
+  id: 'm18l17', mod: 18, level: 'B1', min: 14, ic: '🚩', title: 'The pass and the siege',
+  hd: '1877 to 1878', sum: 'Volunteers hold Shipka, and Pleven falls after five months.',
+  hook: '[[доброволец|do-bro-VO-lets]] is a volunteer: **добро** is good and **воля** is will.',
+  intro: P('In April 1877 Russia declared war on the Ottoman Empire. Thousands of Bulgarians joined as volunteers, called [[опълченци|o-puhl-CHEN-tsee]]. They fought under a flag made for them by nuns in the Russian city of Samara, with the Virgin Mary on one side and Cyril and Methodius on the other.') +
+    P('In July the Russians took the pass at **Shipka**. In August about 30,000 Ottoman soldiers came to take it back. The defenders, Bulgarians and Russians, were about 5,000 at first and 7,500 a day later. The fighting began on 21 August and lasted six days. Near the end they had no bullets left, and threw stones and even the bodies of the dead. Then more Russian troops arrived, and the pass held.') +
+    P('Meanwhile Osman Pasha had turned the town of **Pleven** into a fortress. Three attacks on it failed and cost the Russians and their Romanian allies around 30,000 men. So they surrounded the town and waited. On **10 December 1877**, after five months, with food almost gone, Osman Pasha surrendered. His enemies treated him with respect. A month later the last battle for the pass was won at Sheynovo, just below Shipka.') +
+    P('Civilians paid a terrible price. In the summer Stara Zagora was burned and thousands of its people were killed. Later that winter huge numbers of Muslim families fled south, and many of them died or were killed on the way.'),
+  read: `
+През август малка група войници пази прохода Шипка.|pres AV-goost MAL-ka GROO-pa voy-NEE-tsee PA-zee PRO-kho-da SHEEP-ka|In August a small group of soldiers guards the Shipka Pass.
+Сред тях има много български доброволци.|sret TYAKH EE-ma MNO-go BUHL-gar-skee do-bro-VOL-tsee|Among them are many Bulgarian volunteers.
+Патроните свършват и те хвърлят камъни.|pa-TRO-nee-te SVUHRSH-vat ee te KHVUHR-lyat KA-muh-nee|The bullets run out, and they throw stones.
+Накрая идва помощ и проходът остава в ръцете им.|na-KRA-ya EED-va PO-mosht ee PRO-kho-duht o-STA-va v ruh-TSE-te eem|In the end help comes, and the pass stays in their hands.
+В Плевен армията на Осман паша няма храна.|f PLE-ven AR-mee-ya-ta na os-MAN pa-SHA NYA-ma khra-NA|In Pleven Osman Pasha’s army has no food.
+През декември градът се предава.|pres de-KEM-vree gra-DUHT se pre-DA-va|In December the town surrenders.
+Поетът Иван Вазов пише за Шипка и днес всеки ученик знае стиховете му.|po-E-tuht ee-VAN VA-zof PEE-she za SHEEP-ka ee DNES FSE-kee oo-che-NEEK ZNA-e STEE-kho-ve-te moo|The poet Ivan Vazov writes about Shipka, and today every pupil knows his lines.
+`,
+  after: H('The word today') + P('[[Не се предавай!|ne se pre-DA-vay]] (Don’t give up!) is what friends say before an exam or a hard day. And when someone claims that everything is fine and it clearly is not, a Bulgarian may answer: [[На Шипка всичко е спокойно.|na SHEEP-ka FSEECH-ko e spo-KOY-no]] (All is quiet at Shipka.) A Russian general is said to have reported that all through the freezing winter, while his men were dying of cold.') +
+    H('See it for yourself') + P('There is a stone tower on the peak at Shipka and a golden-domed church below it. In Pleven a huge round painting puts you in the middle of the siege.'),
+  items: `
+проход|PRO-khot|mountain pass|w
+доброволец|do-bro-VO-lets|volunteer|w
+камък|KA-muhk|stone|w|Plural: камъни.
+връх|VRUHKH|peak, top|w
+обсада|op-SA-da|siege|w
+хвърлям|KHVUHR-lyam|I throw|w
+предавам се|pre-DA-vam se|I give up, I surrender
+Не се предавай!|ne se pre-DA-vay|Don’t give up!|inf
+Накрая идва помощ.|na-KRA-ya EED-va PO-mosht|In the end help comes.
+`,
+  gq: `
+Те хвърлят ___. (stones)|te KHVUHR-lyat KA-muh-nee|They throw stones.|камъни|камък,камъка,камъкът|“Stones” is plural: камъни.|form
+През декември градът се ___. (surrenders)|pres de-KEM-vree gra-DUHT se pre-DA-va|In December the town surrenders.|предава|предавам,предаваш,предават|The town is “it”: предава се.|form
+Малка група войници пази ___. (the pass)|MAL-ka GROO-pa voy-NEE-tsee PA-zee PRO-kho-da|A small group of soldiers guards the pass.|прохода|празника,въпроса,занаята|Проход = mountain pass.|cloze
+Армията няма ___. (food)|AR-mee-ya-ta NYA-ma khra-NA|The army has no food.|храна|сила,вяра,вода|Храна = food.|cloze
+`,
+  bq: `
+Don’t give up!|Не се предавай!|ne se pre-DA-vay|Не comes first, then се, then the verb.||предавам
+They throw stones.|Те хвърлят камъни.|te KHVUHR-lyat KA-muh-nee|Хвърлят is the “they” form of хвърлям.|Камъни хвърлят те.|камък
+`
+});
+
+addLesson({
   id: 'm18l12', mod: 18, level: 'B1', min: 14, ic: '🗺️', title: 'Three dates on the calendar',
   hd: '1878 to 1908', sum: 'Liberation, Unification and Independence.',
   hook: '[[част|CHAST]] is a part and [[разделям|raz-DE-lyam]] is I divide. Да си разделим сметката means let’s split the bill.',
@@ -6437,7 +6562,7 @@ addLesson({
 На монетите са конникът, свети Иван Рилски и Паисий.|na mo-NE-tee-te sa KON-nee-kuht SVE-tee ee-VAN REEL-skee ee pa-EE-seey|On the coins are the horseman, Saint John of Rila and Paisiy.
 Историята е в джоба ти.|ees-TO-ree-ya-ta e v DZHO-ba tee|History is in your pocket.
 `,
-  after: H('You already know them') + P('Take out some Bulgarian coins. The cents show the Madara Rider from chapter 3. The 1 euro coin shows Saint John of Rila from chapter 9, and the 2 euro coin shows Paisiy from chapter 10.') +
+  after: H('You already know them') + P('Take out some Bulgarian coins. The cents show the Madara Rider, from “The horseman on the rock”. The 1 euro coin shows Saint John of Rila, from “Under Ottoman rule: the monasteries”, and the 2 euro coin shows Paisiy, from “A monk, a book and a school”.') +
     H('Ask someone') + P('This is the one chapter you can ask people about. Try it at the family table: [[Какво помниш от онова време?|kak-VO POM-neesh ot o-no-VA VRE-me]] (What do you remember from that time?)'),
   items: `
 промяна|pro-MYA-na|change|w
@@ -6478,12 +6603,14 @@ const HDAYS = {
   '07-26': ['m18l3', 'Khan Krum defeated the emperor Nikephoros I on this day in 811.'],
   '07-29': ['m18l7', 'Samuil’s army lost the battle at Klyuch on this day in 1014.'],
   '08-20': ['m18l6', 'Simeon won the battle of Achelous on this day in 917.'],
+  '08-23': ['m18l17', 'The hardest day of the battle for the Shipka Pass was today in 1877.'],
   '09-06': ['m18l12', 'Today is Unification Day. The two parts of Bulgaria united in 1885.'],
   '09-22': ['m18l12', 'Today is Independence Day. Bulgaria declared its independence in 1908.'],
   '10-06': ['m18l7', 'Tsar Samuil died on this day in 1014.'],
   '10-19': ['m18l9', 'Today is the feast of Saint John of Rila, who is on Bulgaria’s 1 euro coin.'],
   '11-10': ['m18l14', 'Todor Zhivkov was removed from power on this day in 1989.'],
-  '12-08': ['m18l1', 'Three brothers found the Panagyurishte gold treasure on this day in 1949.']
+  '12-08': ['m18l1', 'Three brothers found the Panagyurishte gold treasure on this day in 1949.'],
+  '12-10': ['m18l17', 'Pleven surrendered on this day in 1877, after a siege of five months.']
 };
 /* "The history behind it" links shown in existing lessons (lesson id: [chapter, text]). The lessons themselves are unchanged. */
 const HLINKS = {
@@ -6499,6 +6626,553 @@ const HLINKS = {
   m16l12: ['m18l5', 'The same story in very simple Bulgarian, with sound and respelling.']
 };
 
+/* ================= TRAVEL: phrase packs (module 19) and places (separate from the course path) ================= */
+MODS.push({ id: 19, ic: '🧳', t: 'Travel phrases', s: 'Trains, hotels, restaurants, wineries and museums', lv: 'A1 to A2', out: ['Buy a ticket and find the right train', 'Sort things out at a hotel or a restaurant', 'Ask good questions at a winery or a museum'] });
+
+addLesson({
+  id: 'm19l1', mod: 19, level: 'A1', min: 10, ic: '🚆', title: 'Trains and buses',
+  sum: 'Tickets, platforms, changes and delays.',
+  intro: P('Say where you are going with [[до|do]] (to): **билет до Варна** is a ticket to Varna. On departure boards look for [[заминаващи|za-mee-NA-va-shtee]] (departures) and [[пристигащи|prees-TEE-ga-shtee]] (arrivals).') +
+    P('[[Перон|pe-RON]] is the platform and [[коловоз|ko-lo-VOS]] is the track. The announcement often gives the track number, so listen for both.'),
+  refs: 'm1l4.z5y7i0 m4l5.z591a4 m4l4.wxltoa m4l5.91uyt0 m4l5.1p9qmur m4l5.1icmese m4l5.k34jo m4l5.hfo0hc m4l5.4npl3 m4l5.kdkuog m4l5.1k79hf0',
+  items: `
+еднопосочен билет|ed-no-po-SO-chen bee-LET|a one-way ticket|p
+разписание|raz-pee-SA-nee-e|timetable|w
+вагон|va-GON|carriage, coach|w
+първа класа|PUHR-va KLA-sa|first class
+Два билета до Пловдив, моля.|DVA bee-LE-ta do PLOV-deef MO-lya|Two tickets to Plovdiv, please.
+Едно място до прозореца, моля.|ed-NO MYAS-to do pro-ZO-re-tsa MO-lya|A window seat, please.
+Това ли е влакът за Варна?|to-VA lee e VLA-kuht za VAR-na|Is this the train to Varna?
+От кой коловоз тръгва?|ot KOY ko-lo-VOS TRUHG-va|Which track does it leave from?
+В колко часа пристига?|f KOL-ko cha-SA prees-TEE-ga|What time does it arrive?
+Трябва ли да сменям влака?|TRYAB-va lee da SME-nyam VLA-ka|Do I have to change trains?
+Коя е следващата гара?|ko-YA e SLED-vash-ta-ta GA-ra|What is the next station?
+Колко закъснява?|KOL-ko za-kuhs-NYA-va|How late is it running?
+`,
+  gq: `
+Това ли е ___ за Варна? (the train)|to-VA lee e VLA-kuht za VAR-na|Is this the train to Varna?|влакът|билетът,прозорецът,музеят|Влак = train, влакът = the train.|cloze
+Два ___ до Пловдив, моля. (tickets)|DVA bee-LE-ta do PLOV-deef MO-lya|Two tickets to Plovdiv, please.|билета|билет,билети,билетът|After a number, masculine things take the counting form: два билета.|form
+В колко часа ___? (does it arrive)|f KOL-ko cha-SA prees-TEE-ga|What time does it arrive?|пристига|пристигам,пристигаш,пристигат|The train is “it”: пристига.|form
+`,
+  bq: `
+Is this the train to Varna?|Това ли е влакът за Варна?|to-VA lee e VLA-kuht za VAR-na|Ли comes straight after the word you are asking about.||билет
+What is the next station?|Коя е следващата гара?|ko-YA e SLED-vash-ta-ta GA-ra|Гара is feminine, so “which” is коя.||кой
+`
+});
+
+addLesson({
+  id: 'm19l2', mod: 19, level: 'A2', min: 10, ic: '🏨', title: 'At the hotel',
+  sum: 'Checking in and out, luggage, and a room that is too noisy.',
+  intro: P('Bulgarians often count hotel stays in nights: [[нощувка|no-SHTOOF-ka]] is one night’s stay. At the desk you will usually be asked for a passport or an identity card.') +
+    P('If something is wrong with the room, start with [[Извинете|eez-vee-NE-te]] (excuse me) and then say what does not work: **… не работи**.'),
+  refs: 'm4l6.jdz1we m4l6.1f4viuo m4l6.162x5vv m4l6.1al380v m4l6.4w6m34 m4l6.13dmyeu m4l6.1nlf1jd m4l6.1n229cc m4l6.et8uky m4l6.12xwodp',
+  items: `
+нощувка|no-SHTOOF-ka|one night’s stay|w
+рецепция|re-TSEP-tsee-ya|reception|w
+Ето паспорта ми.|E-to pas-POR-ta mee|Here is my passport.
+Има ли асансьор?|EE-ma lee a-san-SYOR|Is there a lift?
+Има ли паркинг?|EE-ma lee PAR-keenk|Is there parking?
+Може ли по-тиха стая?|MO-zhe lee po-TEE-kha STA-ya|Could I have a quieter room?
+Отоплението не работи.|o-top-LE-nee-e-to ne ra-BO-tee|The heating doesn’t work.
+До колко часа е закуската?|do KOL-ko cha-SA e za-KOOS-ka-ta|Until what time is breakfast?
+Кога трябва да освободим стаята?|ko-GA TRYAB-va da os-vo-bo-DEEM STA-ya-ta|When do we have to check out?
+Мога ли да оставя багажа си тук?|MO-ga lee da o-STA-vya ba-GA-zha see TOOK|Can I leave my luggage here?
+Бихте ли ми повикали такси?|BEEKH-te lee mee po-VEE-ka-lee tak-SEE|Could you call me a taxi?|for
+Забравих ключа в стаята.|za-BRA-veekh KLYOO-cha f STA-ya-ta|I left the key in the room.
+`,
+  gq: `
+Отоплението не ___. (does not work)|o-top-LE-nee-e-to ne ra-BO-tee|The heating doesn’t work.|работи|работя,работиш,работят|One thing, “it”: работи.|form
+Може ли по-тиха ___? (room)|MO-zhe lee po-TEE-kha STA-ya|Could I have a quieter room?|стая|закуска,вода,вечеря|Стая = room.|cloze
+Мога ли да ___ багажа си тук? (leave)|MO-ga lee da o-STA-vya ba-GA-zha see TOOK|Can I leave my luggage here?|оставя|остави,оставиш,оставят|Мога is “I can”, so the second verb is also “I”: оставя.|form
+`,
+  bq: `
+Is there a lift?|Има ли асансьор?|EE-ma lee a-san-SYOR|Има ли … asks “is there …?”||имам
+The heating doesn’t work.|Отоплението не работи.|o-top-LE-nee-e-to ne ra-BO-tee|Не goes straight before the verb.||няма
+`
+});
+
+addLesson({
+  id: 'm19l3', mod: 19, level: 'A2', min: 10, ic: '🍽️', title: 'Eating out',
+  sum: 'Local dishes, small problems and taking the rest home.',
+  intro: P('Look for a [[механа|me-kha-NA]], a traditional tavern, if you want local food. A meal often starts with a salad and a small glass of [[ракия|ra-KEE-ya]].') +
+    P('Dishes may come when they are ready, not all together. If you want the plates at the same time, ask for them [[заедно|ZA-ed-no]] (together).'),
+  refs: 'm4l1.fr6zop m5l2.1lpt9w9 m4l1.el50cf m4l1.yqf33n m4l1.1dkpnv7 m4l1.1rqtieq m4l1.14vlsj5 m4l1.155vryd m4l1.1t3ldce m4l1.1el7nn7 m4l1.16io2ag m18l12.pjs8tb',
+  items: `
+порция|POR-tsee-ya|portion|w
+лют|LYOOT|hot, spicy|w
+бакшиш|bak-SHEESH|a tip|w
+сервитьор|ser-vee-TYOR|waiter|w|A woman: сервитьорка.
+Има ли маса навън?|EE-ma lee MA-sa na-VUHN|Is there a table outside?
+Какви са местните ястия?|ka-KVEE sa MEST-nee-te YAS-tee-ya|What are the local dishes?
+Люто ли е?|LYOO-to lee e|Is it spicy?
+Без лук, моля.|bez LOOK MO-lya|Without onion, please.
+Не съм поръчвала това.|ne suhm po-RUHCH-va-la to-VA|I didn’t order this.|fem|A man says: Не съм поръчвал това.
+Може ли още хляб?|MO-zhe lee O-shte KHLYAP|Could we have more bread?
+Може ли да го опаковате за вкъщи?|MO-zhe lee da go o-pa-KO-va-te za FKUH-shtee|Could you pack it to take away?
+Кухнята още ли работи?|KOOKH-nya-ta O-shte lee ra-BO-tee|Is the kitchen still open?
+`,
+  gq: `
+Има ли ___ навън? (a table)|EE-ma lee MA-sa na-VUHN|Is there a table outside?|маса|стая,гара,баня|Маса = table.|cloze
+Какви ___ местните ястия? (are)|ka-KVEE sa MEST-nee-te YAS-tee-ya|What are the local dishes?|са|е,сме,съм|Ястия is plural, “they”: са.|form
+Без ___, моля. (onion)|bez LOOK MO-lya|Without onion, please.|лук|сол,месо,захар|Лук = onion.|cloze
+`,
+  bq: `
+Is there a table outside?|Има ли маса навън?|EE-ma lee MA-sa na-VUHN|Навън = outside.|Навън има ли маса?|вътре
+Could we have more bread?|Може ли още хляб?|MO-zhe lee O-shte KHLYAP|Още = more, still.||без
+`
+});
+
+addLesson({
+  id: 'm19l4', mod: 19, level: 'A2', min: 10, ic: '🍇', title: 'At a winery',
+  sum: 'Tasting local grapes, from Mavrud to Broad-leaved Melnik.',
+  intro: P('Learn the names of a few Bulgarian grapes and you can read most local lists. [[Мавруд|mav-ROOT]] is a dark red often linked with Asenovgrad, near Plovdiv. [[Широка мелнишка лоза|shee-RO-ka MEL-neesh-ka lo-ZA]] (Broad-leaved Melnik) is a red from the south-west, around Melnik. [[Димят|dee-MYAT]] is a white grape common in the east.') +
+    P('There is a legend for the first one. Khan Krum had all the vineyards pulled up, but one poor mother kept a vine and gave its juice to her son, **Mavrud**. He grew so strong that he killed an escaped lion. When Krum heard why, he let people plant vines again. It is only a story, but you may hear it with your first glass.'),
+  refs: 'm4l2.19o5jxk m4l2.8ylywz m18l1.2b3zgg m4l1.yqf33n m4l1.1t3ldce m4l2.1x8t5px',
+  items: `
+винарна|vee-NAR-na|winery|w
+лозе|LO-ze|vineyard|w
+изба|EEZ-ba|wine cellar|w
+дегустация|de-goos-TA-tsee-ya|tasting|w
+бутилка|boo-TEEL-ka|bottle|w
+Искаме да опитаме местните вина.|EES-ka-me da o-PEE-ta-me MEST-nee-te vee-NA|We’d like to try the local wines.
+Какъв сорт е това?|ka-KUHF SORT e to-VA|What grape variety is this?
+Предпочитам сухо вино.|pret-po-CHEE-tam SOO-kho vee-NO|I prefer dry wine.
+За мен е твърде сладко.|za MEN e TVUHR-de SLAT-ko|It’s too sweet for me.
+Трябва ли да запазим час?|TRYAB-va lee da za-PA-zeem CHAS|Do we need to book a time?
+Искам да купя две бутилки.|EES-kam da KOO-pya DVE boo-TEEL-kee|I’d like to buy two bottles.
+Няма да пия, аз ще карам.|NYA-ma da PEE-ya AS shte KA-ram|I won’t drink, I’m driving.
+`,
+  gq: `
+Предпочитам ___ вино. (dry)|pret-po-CHEE-tam SOO-kho vee-NO|I prefer dry wine.|сухо|сух,суха,сухи|Вино is neuter: сухо вино.|form
+Искам да купя две ___. (bottles)|EES-kam da KOO-pya DVE boo-TEEL-kee|I’d like to buy two bottles.|бутилки|бутилка,бутилката,бутилките|After две the noun is plural: две бутилки.|form
+Какъв ___ е това? (grape variety)|ka-KUHF SORT e to-VA|What grape variety is this?|сорт|град,час,ключ|Сорт = variety.|cloze
+`,
+  bq: `
+I prefer dry wine.|Предпочитам сухо вино.|pret-po-CHEE-tam SOO-kho vee-NO|The adjective comes first.||сладко
+Do we need to book a time?|Трябва ли да запазим час?|TRYAB-va lee da za-PA-zeem CHAS|Час means “hour” and also “appointment”.||запазя
+`
+});
+
+addLesson({
+  id: 'm19l5', mod: 19, level: 'A2', min: 10, ic: '🏛️', title: 'Museums and old places',
+  sum: 'Tickets, guided tours and good questions about old stones.',
+  intro: P('Two words on almost every door: [[ВХОД|FKHOT]] (entrance) and [[ИЗХОД|EES-khot]] (exit). [[Почивен ден|po-CHEE-ven DEN]] is a day off, when the place is closed.') +
+    P('For age, ask about the century: [[От кой век е това?|ot KOY VEK e to-VA]] The answer will be an ordinal number, such as [[девети век|de-VE-tee VEK]] (the ninth century). **Пр. н. е.** after a date means BC.'),
+  refs: 'm18l1.16mdm2q m1l7.nxb8dc m18l3.q7l8ou m18l8.xomoh8 m18l6.dm9vnl m18l1.1lx32v7 m5l4.2gqd2n m2l5.1h6m9rb',
+  items: `
+разкопки|ras-KOP-kee|excavations, a dig|w
+копие|KO-pee-e|copy, replica|w
+обиколка|o-bee-KOL-ka|tour, a walk round|w
+екскурзовод|eks-koor-zo-VOT|tour guide|w
+Работите ли днес?|ra-BO-tee-te lee DNES|Are you open today?
+До колко часа работите?|do KOL-ko cha-SA ra-BO-tee-te|What time do you close?
+Два билета за възрастни, моля.|DVA bee-LE-ta za VUHZ-rast-nee MO-lya|Two adult tickets, please.
+Има ли екскурзовод на английски?|EE-ma lee eks-koor-zo-VOT na ang-LEEY-skee|Is there a guide in English?
+От кой век е това?|ot KOY VEK e to-VA|What century is this from?
+Кой е построил крепостта?|KOY e po-stro-EEL kre-post-TA|Who built the fortress?
+Оригинал ли е или копие?|o-ree-gee-NAL lee e EE-lee KO-pee-e|Is it the original or a copy?
+Моля, не пипайте!|MO-lya ne PEE-pay-te|Please don’t touch! (a sign)
+`,
+  gq: `
+Работите ___ днес? (question word)|ra-BO-tee-te lee DNES|Are you open today?|ли|да,не,ще|Ли turns a statement into a yes or no question.|cloze
+Два билета за ___, моля. (adults)|DVA bee-LE-ta za VUHZ-rast-nee MO-lya|Two adult tickets, please.|възрастни|ученици,деца,войници|Възрастни = adults.|cloze
+От кой ___ е това? (century)|ot KOY VEK e to-VA|What century is this from?|век|влак,град,етаж|Век = century.|cloze
+`,
+  bq: `
+Are you open today?|Работите ли днес?|ra-BO-tee-te lee DNES|Literally “do you work today?”|Днес работите ли?|работи
+Who built the fortress?|Кой е построил крепостта?|KOY e po-stro-EEL kre-post-TA|Крепостта = the fortress. Feminine nouns ending in a consonant add -та.||крепост
+`
+});
+
+/* Places to visit. Fields: id, reg, ic, bg, pr, t, hd, sum, ch (chapters, best first; ones that do not exist yet are skipped), why, ph.
+   ph: one phrase per line in the item format, or =<existing item id>. Item ids are place.<id>.<hash>, so the same rules as lessons apply. */
+const PLACES = [];
+const PREGS = ['North-east: the first capitals', 'Tarnovo and the Balkan Mountains', 'The Rose Valley and Shipka', 'Plovdiv and the Rhodope Mountains', 'The Black Sea', 'The south-west'];
+const PKEY = 'place.';   /* ticks are kept in S.lessons as place.<id>, which every version of sanitizeState accepts */
+function addPlace(o) {
+  o.items = String(o.ph).split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+    if (s[0] === '=') return ITEMS[s.slice(1)];
+    const it = parseItems(s, { id: PKEY + o.id, mod: 19 })[0];
+    ITEMS[it.id] = it; ALL.push(it); return it;
+  });
+  o.chs = o.ch.map(c => LBY[c]).filter(Boolean);
+  PLACES.push(o);
+}
+addPlace({ id: 'madara', reg: 0, ic: '🐎', bg: 'Мадара', pr: 'MA-da-ra', t: 'Madara', hd: 'Early 8th century', ch: ['m18l3'],
+  sum: 'A horseman carved high on a cliff.',
+  why: P('The Madara Rider is cut into a sheer cliff about 100 metres high, some 23 metres above the ground. Nothing quite like it survives anywhere else from early medieval Europe, and the Greek inscriptions beside it name early Bulgarian rulers, among them Tervel and Omurtag.') +
+    TIP('The stone is worn, so give your eyes a minute. Find the horse first, then the lion under its front legs, then the dog running behind.'),
+  ph: `
+Искам да видя Мадарския конник.|EES-kam da VEE-dya MA-dar-skee-ya KON-neek|I want to see the Madara Rider.
+Къде започва пътеката?|kuh-DE za-POCH-va puh-TE-ka-ta|Where does the path start?
+Виждам лъва и кучето.|VEEZH-dam luh-VA ee KOO-che-to|I can see the lion and the dog.
+=m18l3.q7l8ou
+` });
+addPlace({ id: 'pliska', reg: 0, ic: '🧱', bg: 'Плиска', pr: 'PLEES-ka', t: 'Pliska', hd: '681 to 893', ch: ['m18l2', 'm18l4'],
+  sum: 'The first capital, spread over a wide plain.',
+  why: P('This was the first capital of Bulgaria. An earth bank about 21 kilometres long once ran around the whole settlement, with a stone fortress in the middle. The emperor Nikephoros burned the town in 811, a few days before Krum caught him in the mountains. It was rebuilt in stone soon after.') +
+    P('Outside the inner fortress are the remains of the Great Basilica, a church about 100 metres long, built after Boris accepted Christianity.') +
+    TIP('The site is large and open, with little shade. The palace and the basilica are far enough apart that many people drive between them.'),
+  ph: `
+Това е първата столица на България.|to-VA e PUHR-va-ta STO-lee-tsa na buhl-GA-ree-ya|This is the first capital of Bulgaria.
+Тук е бил дворецът.|TOOK e BEEL dvo-RE-tsuht|The palace was here.
+Къде е Голямата базилика?|kuh-DE e go-LYA-ma-ta ba-ZEE-lee-ka|Where is the Great Basilica?
+=m18l1.1lx32v7
+` });
+addPlace({ id: 'preslav', reg: 0, ic: '👑', bg: 'Велики Преслав', pr: 've-LEE-kee pres-LAF', t: 'Veliki Preslav', hd: '893 to 971', ch: ['m18l6', 'm18l5'],
+  sum: 'Simeon’s capital, with a golden church and a gold treasure.',
+  why: P('Simeon’s capital was a city of palaces, workshops and writers, and the letters you are learning probably took shape at its school. Walk to the Round Church, also called the Golden Church, from the early 10th century. Its round hall once had a ring of marble columns and bright mosaic.') +
+    P('In 1978 a treasure of more than 170 gold, silver and bronze objects was found in a vineyard nearby. It had been hidden when enemy armies took the city around 970.') +
+    TIP('Start at the museum. It is much easier to picture the city once you have seen the gold and the painted tiles.'),
+  ph: `
+Къде е Златната църква?|kuh-DE e ZLAT-na-ta TSUHRK-va|Where is the Golden Church?
+Искам да видя съкровището.|EES-kam da VEE-dya suh-KRO-vee-shte-to|I want to see the treasure.
+Тук са писали книги.|TOOK sa PEE-sa-lee KNEE-gee|Books were written here.
+=m18l1.16mdm2q
+` });
+addPlace({ id: 'tarnovo', reg: 1, ic: '🏰', bg: 'Велико Търново', pr: 've-LEE-ko TUHR-no-vo', t: 'Veliko Tarnovo and Tsarevets', hd: '1185 to 1393', ch: ['m18l8', 'm18l9'],
+  sum: 'The fortress hill of the tsars above the river Yantra.',
+  why: P('[[Царевец|TSA-re-vets]] (Tsarevets) was the fortress of the Second Bulgarian state, with the palace in the middle and the patriarch’s church on top. After a three-month siege the Ottomans took and burned it on 17 July 1393.') +
+    P('Baldwin’s Tower, at the far end, stands where tradition says the Latin emperor Baldwin of Constantinople died as a prisoner after 1205. Today’s tower was built in 1930. The church on top was painted in 1985, and it looks like no other church you will see in Bulgaria.') +
+    TIP('Wear shoes with grip: the paths are steep, and the old stones are smooth.'),
+  ph: `
+Как се стига до крепостта?|kak se STEE-ga do kre-post-TA|How do you get to the fortress?
+Отгоре се вижда целият град.|ot-GO-re se VEEZH-da TSE-lee-yat GRAT|From the top you can see the whole town.
+Има ли светлинно шоу тази вечер?|EE-ma lee svet-LEEN-no SHO-oo TA-zee VE-cher|Is there a light show tonight?
+=m18l8.18abk8
+` });
+addPlace({ id: 'troyan', reg: 1, ic: '🎨', bg: 'Троянски манастир', pr: 'tro-YAN-skee ma-nas-TEER', t: 'Troyan Monastery', hd: 'About 1600', ch: ['m18l11', 'm18l10'],
+  sum: 'Bright murals, a famous icon and a hiding place for Levski.',
+  why: P('Zahari Zograf, the best known painter of the National Revival, covered the church in murals between 1847 and 1849. He also painted himself, next to a window at the back. In those days that was bold.') +
+    P('The monastery keeps an icon of the Virgin with three hands, a copy of a much older one on Mount Athos. Vasil Levski hid here and met other revolutionaries, and his room is now a museum.') +
+    TIP('The area is known for plum rakia and for pottery with a dripping pattern, which you will see in the village of Oreshak nearby.'),
+  ph: `
+Кой е рисувал иконите?|KOY e ree-SOO-val ee-KO-nee-te|Who painted the icons?
+Иконата е много стара.|ee-KO-na-ta e MNO-go STA-ra|The icon is very old.
+Търся сливова ракия.|TUHR-sya SLEE-vo-va ra-KEE-ya|I’m looking for plum rakia.
+=m18l9.difbf0
+` });
+addPlace({ id: 'pleven', reg: 1, ic: '🖼️', bg: 'Плевен', pr: 'PLE-ven', t: 'Pleven Panorama', hd: '1877', ch: ['m18l17', 'm18l12'],
+  sum: 'Stand in the middle of a battle painted all around you.',
+  why: P('For five months in 1877 Pleven was at the centre of the war that led to Bulgaria’s liberation. The Panorama opened on 10 December 1977, a hundred years to the day after the town surrendered. You stand in the middle, and a painting 115 metres long and 15 metres high runs all the way round you.') +
+    TIP('Look at the ground between you and the canvas. Real objects are set in front, and it is hard to see where they stop and the painting starts.'),
+  ph: `
+Къде е панорамата?|kuh-DE e pa-no-RA-ma-ta|Where is the Panorama?
+Картината е огромна.|kar-TEE-na-ta e o-GROM-na|The painting is huge.
+Колко време трае обиколката?|KOL-ko VRE-me TRA-e o-bee-KOL-ka-ta|How long does the tour take?
+` });
+addPlace({ id: 'kazanlak', reg: 2, ic: '🏺', bg: 'Казанлък', pr: 'ka-zan-LUHK', t: 'Kazanlak and the tomb of Seuthes III', hd: '4th and 3rd centuries BC', ch: ['m18l16', 'm18l1'],
+  sum: 'Painted Thracian tombs under quiet green mounds.',
+  why: P('In April 1944 soldiers digging near Kazanlak broke into a small domed tomb from the 4th century BC. Its ceiling shows a couple at a feast, holding each other by the wrist, with horses, servants and musicians around them. The original is closed to protect the paint, so visitors walk through an exact copy next to it.') +
+    P('A few kilometres north is the mound called [[Голяма Косматка|go-LYA-ma kos-MAT-ka]], where archaeologists found the tomb of King Seuthes III in 2004, with a bronze head and a wreath of gold oak leaves.') +
+    TIP('Finds from the king’s tomb are shared between museums and sometimes travel abroad. Ask what is an original and what is a copy.'),
+  ph: `
+Това оригиналът ли е?|to-VA o-ree-gee-NA-luht lee e|Is this the original?
+Кой е погребан тук?|KOY e po-GRE-ban TOOK|Who is buried here?
+Искам да видя златния венец.|EES-kam da VEE-dya ZLAT-nee-ya ve-NETS|I want to see the gold wreath.
+Гробницата е много малка.|GROB-nee-tsa-ta e MNO-go MAL-ka|The tomb is very small.
+` });
+addPlace({ id: 'shipka', reg: 2, ic: '⛰️', bg: 'Шипка', pr: 'SHEEP-ka', t: 'Shipka', hd: '1877 to 1878', ch: ['m18l17', 'm18l12'],
+  sum: 'A stone tower on the pass, and a church with golden domes below.',
+  why: P('In August 1877 Bulgarian volunteers and Russian soldiers held this pass against a much larger Ottoman army. The Freedom Monument, a stone tower 31.5 metres high, was opened on the peak in 1934. Nearly 900 steps lead up to it.') +
+    P('At the foot of the mountain, by the town of Shipka, is a church with golden domes, opened in 1902. Its bells were cast from cartridges collected after the battles, and the names of the dead are on the walls.') +
+    TIP('The pass is much colder and windier than the valley, even in summer. Take a jacket.'),
+  ph: `
+Колко стъпала има?|KOL-ko stuh-pa-LA EE-ma|How many steps are there?
+Паметникът е на върха.|PA-met-nee-kuht e na vuhr-KHA|The monument is at the top.
+Тук е ветровито.|TOOK e ve-tro-VEE-to|It’s windy here.
+=m18l3.q7l8ou
+` });
+addPlace({ id: 'plovdiv', reg: 3, ic: '🎭', bg: 'Пловдив', pr: 'PLOV-deef', t: 'Plovdiv', hd: 'About AD 100 and the 19th century', ch: ['m18l10', 'm18l1'],
+  sum: 'A Roman theatre still in use, and painted Revival houses.',
+  why: P('Philip II of Macedon, the father of Alexander the Great, took the town and gave it his name: Philippopolis. The Romans later built a theatre here for several thousand people. It lay buried until a landslide in the early 1970s, and today it is used for plays and concerts again.') +
+    P('Above it is the [[Стария град|STA-ree-ya GRAT]] (Old Town), with big painted houses from the time when Bulgarian merchants grew rich. The Panagyurishte gold treasure belongs to the archaeological museum in the city.') +
+    TIP('Some seats in the theatre have the names of the ancient city’s districts cut into them, so people knew where to sit.'),
+  ph: `
+Има ли концерт в античния театър?|EE-ma lee kon-TSERT f an-TEECH-nee-ya te-A-tuhr|Is there a concert in the ancient theatre?
+Искам да се разходя в Стария град.|EES-kam da se ras-KHO-dya f STA-ree-ya GRAT|I want to walk around the Old Town.
+Улиците са стръмни.|OO-lee-tsee-te sa STRUHM-nee|The streets are steep.
+=m2l5.549evo
+` });
+addPlace({ id: 'starosel', reg: 3, ic: '🍇', bg: 'Старосел', pr: 'sta-ro-SEL', t: 'Starosel', hd: '4th century BC', ch: ['m18l16', 'm18l1'],
+  sum: 'A Thracian temple hidden inside a mound, in wine country.',
+  why: P('In 2000 archaeologists led by Georgi Kitov opened a mound near this village and found a stone staircase, a long wall and a round domed room. It is the largest building of its kind known in the Balkans. It probably dates from the 4th century BC and may have been both a temple and a king’s tomb.') +
+    TIP('Wine was part of Thracian feasts and burials, and vines still grow around the village. It is a good place to use the winery phrases.'),
+  ph: `
+Къде е тракийският храм?|kuh-DE e tra-KEEY-skee-yat KHRAM|Where is the Thracian temple?
+Вътре е хладно.|VUH-tre e KHLAD-no|It’s cool inside.
+Има ли винарна наблизо?|EE-ma lee vee-NAR-na na-BLEE-zo|Is there a winery nearby?
+` });
+addPlace({ id: 'asen', reg: 3, ic: '🦅', bg: 'Асенова крепост', pr: 'a-SE-no-va KRE-post', t: 'Asen’s Fortress', hd: '1231', ch: ['m18l8'],
+  sum: 'A small church on a rock above a gorge, near Asenovgrad.',
+  why: P('Tsar Ivan Asen II, the winner of the battle of Klokotnitsa, strengthened this castle in 1231 and had an inscription cut into the rock to say so. It guarded the road through the Rhodope Mountains to the south. The town below was later named after him: Asenovgrad.') +
+    P('Most of the castle is gone, but its two-storey church still stands on the edge of the cliff, with murals from the 14th century.') +
+    TIP('It is easy to combine with Bachkovo Monastery, which is further up the same valley.'),
+  ph: `
+Църквата стои на скала.|TSUHRK-va-ta sto-EE na ska-LA|The church stands on a rock.
+Гледката е прекрасна!|GLET-ka-ta e pre-KRAS-na|The view is wonderful!
+Пътят е тесен.|PUH-tyat e TE-sen|The road is narrow.
+` });
+addPlace({ id: 'bachkovo', reg: 3, ic: '⛪', bg: 'Бачковски манастир', pr: 'BACH-kof-skee ma-nas-TEER', t: 'Bachkovo Monastery', hd: '1083', ch: ['m18l9'],
+  sum: 'Founded by a Georgian commander, and home to very old murals.',
+  why: P('Gregory Pakourianos, a Georgian commander in the Byzantine army, founded this monastery in 1083 for Georgian monks. The oldest part still standing is the ossuary, a small two-storey building a short walk away, with murals from the first centuries of the monastery.') +
+    P('When the Ottomans took Tarnovo, they sent its last patriarch, Euthymius, into exile. It is believed that he spent his last years here.') +
+    TIP('People queue to touch the old icon of the Virgin in the main church. Go quietly, and cover your shoulders and knees.'),
+  ph: `
+Може ли да запаля свещ?|MO-zhe lee da za-PA-lya SVESHT|May I light a candle?
+Трябва ли да покрия раменете си?|TRYAB-va lee da po-KREE-ya ra-me-NE-te see|Do I need to cover my shoulders?
+Тишина, моля.|tee-shee-NA MO-lya|Quiet, please.
+=m18l9.difbf0
+` });
+addPlace({ id: 'varna', reg: 4, ic: '✨', bg: 'Варна', pr: 'VAR-na', t: 'Varna and its gold', hd: '4600 to 4200 BC', ch: ['m18l1'],
+  sum: 'Some of the oldest worked gold in the world.',
+  why: P('In October 1972 a man working with a digger near Varna uncovered some yellow metal. It came from a cemetery more than six thousand years old. Archaeologists have since found 294 graves and about 3,000 gold objects. One grave alone held more gold than has been found in the rest of the world for that time.') +
+    TIP('The gold is in the Archaeological Museum in the city centre. Look for the graves with rich gifts but no body in them. Nobody knows for sure why they were made.'),
+  ph: `
+Къде е Археологическият музей?|kuh-DE e ar-khe-o-lo-GEE-ches-kee-yat moo-ZEY|Where is the Archaeological Museum?
+На колко години е това злато?|na KOL-ko go-DEE-nee e to-VA ZLA-to|How old is this gold?
+Това ли е най-старото злато в света?|to-VA lee e nay-STA-ro-to ZLA-to f sve-TA|Is this the oldest gold in the world?
+` });
+addPlace({ id: 'nessebar', reg: 4, ic: '⚓', bg: 'Несебър', pr: 'ne-SE-buhr', t: 'Nessebar', hd: '6th century BC to the 14th century', ch: ['m18l15', 'm18l3'],
+  sum: 'Striped brick churches on a tiny peninsula.',
+  why: P('The old town sits on a small piece of land in the sea, joined to the coast by a narrow strip. Thracians lived here first, then Greek settlers called it Mesambria. Khan Krum took it from Byzantium in 812 after a two-week siege.') +
+    P('Later rulers filled it with churches. The most decorated ones, in stripes of white stone and red brick, are from the 13th and 14th centuries. It became a UNESCO World Heritage Site in 1983.') +
+    TIP('In high season it is busy in the middle of the day. Early morning is better for photos and for hearing yourself speak Bulgarian.'),
+  ph: `
+Колко църкви има тук!|KOL-ko TSUHRK-vee EE-ma TOOK|How many churches there are here!
+Старият град е на полуостров.|STA-ree-yat GRAT e na po-loo-OS-trof|The old town is on a peninsula.
+Харесват ми дървените къщи.|kha-RES-vat mee DUHR-ve-nee-te KUH-shtee|I like the wooden houses.
+` });
+addPlace({ id: 'sozopol', reg: 4, ic: '⛵', bg: 'Созопол', pr: 'so-ZO-pol', t: 'Sozopol', hd: 'About 610 BC', ch: ['m18l15', 'm18l1'],
+  sum: 'Once Apollonia, one of the richest Greek towns on this coast.',
+  why: P('Greek sailors from Miletus built a town here about 2,600 years ago and named it Apollonia, after the god Apollo. It had a famous bronze statue of him, about 13 metres tall. A Roman army looted the town in 72 BC and took the statue to Rome.') +
+    P('The old town today is a tangle of wooden houses on a rocky point, with the sea on three sides.') +
+    TIP('Look for ancient stone anchors and painted Greek vases in the local museum. The bay below the town is where many of the anchors were found.'),
+  ph: `
+Откъде тръгва лодката?|ot-kuh-DE TRUHG-va LOT-ka-ta|Where does the boat leave from?
+Топла ли е водата?|TOP-la lee e vo-DA-ta|Is the water warm?
+Ще вечеряме до пристанището.|shte ve-CHE-rya-me do prees-TA-nee-shte-to|We’ll have dinner by the harbour.
+` });
+addPlace({ id: 'rila', reg: 5, ic: '🕯️', bg: 'Рилски манастир', pr: 'REEL-skee ma-nas-TEER', t: 'Rila Monastery', hd: '10th century to 1846', ch: ['m18l9'],
+  sum: 'Striped arches, bright murals and a carved cross.',
+  why: P('This is the largest monastery in Bulgaria. The stone tower in the courtyard, built by a lord called Hrelyo in 1334 and 1335, is the oldest part. Almost everything around it was rebuilt after the fire of 1833. The outside murals show heaven, hell and some very busy devils.') +
+    P('In the museum, look for the wooden cross made by the monk Rafail. He carved about 650 tiny figures into it over at least twelve years. When he finished, in 1802, he had lost his sight.') +
+    TIP('It is over 1,100 metres up in the mountains, so it can be cool even when Sofia is hot.'),
+  ph: `
+Има ли автобус до манастира?|EE-ma lee af-to-BOOS do ma-nas-TEE-ra|Is there a bus to the monastery?
+Кулата е най-старата част.|KOO-la-ta e nay-STA-ra-ta CHAST|The tower is the oldest part.
+Цветовете са невероятни!|tsve-to-VE-te sa ne-ve-ro-YAT-nee|The colours are incredible!
+=m18l9.difbf0
+` });
+addPlace({ id: 'melnik', reg: 5, ic: '🍷', bg: 'Мелник', pr: 'MEL-neek', t: 'Melnik', hd: '13th and 18th centuries', ch: ['m18l8'],
+  sum: 'The smallest town in Bulgaria, with sand pyramids and deep cellars.',
+  why: P('Only a few hundred people live here, but Melnik is still officially a town, the smallest in the country. In the early 13th century a nephew of the tsars Asen and Peter, **Alexius Slav**, made it the capital of his own small state. Later it grew rich from wine and tobacco.') +
+    P('Tall sandstone pyramids stand all around it. The Kordopulov House, built for a wine merchant in 1754, has a cellar cut deep into the rock.') +
+    TIP('The local grape is Broad-leaved Melnik. The winery phrases will come in useful here.'),
+  ph: `
+Това е най-малкият град в България.|to-VA e nay-MAL-kee-yat GRAT v buhl-GA-ree-ya|This is the smallest town in Bulgaria.
+Искам да видя пясъчните пирамиди.|EES-kam da VEE-dya PYA-suhch-nee-te pee-ra-MEE-dee|I want to see the sand pyramids.
+Виното е от местна лоза.|vee-NO-to e ot MEST-na lo-ZA|The wine is from a local vine.
+` });
+
+/* ================= SHORT STORIES (module 20, separate from the course path) ================= */
+MODS.push({ id: 20, ic: '📚', t: 'Short stories', s: 'Four little stories, from very easy to a bit harder', lv: 'A1 to B1', out: ['Read a whole story in Bulgarian from start to finish', 'Meet everyday words in a story you can remember', 'Follow the past tense when you read'] });
+
+addLesson({
+  id: 'm20l1', mod: 20, level: 'A1', min: 8, ic: '🪵', title: 'The khan and the sticks',
+  sum: 'A father, five sons and a lesson about staying together.',
+  intro: P('This is probably the best known Bulgarian legend. **Kubrat** ruled a Bulgar state north of the Black Sea in the 7th century, and Asparuh was one of his sons. The medieval chronicles only say that he told his five sons to stay together. The sticks come from the legend.'),
+  read: `
+Хан Кубрат е стар и болен.|KHAN koob-RAT e STAR ee BO-len|Khan Kubrat is old and ill.
+Той има петима синове.|TOY EE-ma pe-TEE-ma see-no-VE|He has five sons.
+„Донесете ми пръчки“, казва ханът.|do-ne-SE-te mee PRUHCH-kee KAZ-va KHA-nuht|“Bring me some sticks,” says the khan.
+Синовете носят много пръчки.|see-no-VE-te NO-syat MNO-go PRUHCH-kee|The sons bring many sticks.
+„Счупете ги заедно!“|s-choo-PE-te gee ZA-ed-no|“Break them together!”
+Никой не може.|NEE-koy ne MO-zhe|Nobody can.
+„Сега ги счупете една по една.“|se-GA gee s-choo-PE-te ed-NA po ed-NA|“Now break them one by one.”
+Това е много лесно.|to-VA e MNO-go LES-no|That is very easy.
+„Вижте“, казва Кубрат. „Заедно сте силни.“|VEEZH-te KAZ-va koob-RAT ZA-ed-no ste SEEL-nee|“You see,” says Kubrat. “Together you are strong.”
+После ханът умира и синовете тръгват в различни посоки.|PO-sle KHA-nuht oo-MEE-ra ee see-no-VE-te TRUHG-vat v raz-LEECH-nee po-SO-kee|Then the khan dies, and the sons go off in different directions.
+Един от тях е Аспарух.|e-DEEN ot TYAKH e as-pa-ROOKH|One of them is Asparuh.
+`,
+  after: H('The word today') + P('The motto on Bulgaria’s coat of arms, and over the door of the old parliament building in Sofia, is [[Съединението прави силата|suh-e-dee-NE-nee-e-to PRA-vee SEE-la-ta]]: unity makes strength. What Asparuh did next is in the history chapter “A country gets its name”.'),
+  items: `
+пръчка|PRUHCH-ka|stick|w
+чупя|CHOO-pya|I break|w
+силен|SEE-len|strong|w
+болен|BO-len|ill|w
+лесно|LES-no|easy, easily|w
+Донеси ми вода.|do-ne-SEE mee vo-DA|Bring me some water.|inf
+Заедно сме силни.|ZA-ed-no sme SEEL-nee|Together we are strong.
+`,
+  gq: `
+Той има петима ___. (sons)|TOY EE-ma pe-TEE-ma see-no-VE|He has five sons.|синове|син,сина,синът|Син, plural синове.|form
+Това е много ___. (easy)|to-VA e MNO-go LES-no|That is very easy.|лесно|лесен,лесна,лесни|After това the word ends in -о: лесно.|form
+Хан Кубрат е стар и ___. (ill)|KHAN koob-RAT e STAR ee BO-len|Khan Kubrat is old and ill.|болен|силен,богат,гладен|Болен = ill.|cloze
+`,
+  bq: `
+Together we are strong.|Заедно сме силни.|ZA-ed-no sme SEEL-nee|No word for “we” is needed: сме says it.|Силни сме заедно.|силен
+Nobody can.|Никой не може.|NEE-koy ne MO-zhe|Bulgarian uses two negatives: “nobody cannot”.||мога
+`
+});
+
+addLesson({
+  id: 'm20l2', mod: 20, level: 'A2', min: 9, ic: '🍲', title: 'Sly Peter pays for a smell',
+  sum: 'A greedy innkeeper, a poor villager and the hero of Bulgarian folk tales.',
+  intro: P('[[Хитър Петър|KHEE-tuhr PE-tuhr]] (Sly Peter) is the clever poor man of Bulgarian folk tales, who always gets the better of the rich. This old joke is told in many countries about different heroes. Here it is his turn.'),
+  read: `
+Хитър Петър влиза в една кръчма.|KHEE-tuhr PE-tuhr VLEE-za v ed-NA KRUHCH-ma|Sly Peter walks into a tavern.
+До огъня седи беден селянин.|do O-guh-nya se-DEE BE-den SE-lya-neen|A poor villager is sitting by the fire.
+Той яде сух хляб и мирише супата в тенджерата.|TOY ya-DE SOOKH KHLYAP ee mee-REE-she SOO-pa-ta f TEN-dzhe-ra-ta|He is eating dry bread and smelling the soup in the pot.
+Кръчмарят е ядосан: „Плати за миризмата!“|kruhch-MA-ryat e ya-DO-san pla-TEE za mee-reez-MA-ta|The innkeeper is angry: “Pay for the smell!”
+Селянинът няма пари.|SE-lya-nee-nuht NYA-ma pa-REE|The villager has no money.
+„Аз ще платя“, казва Петър.|AS shte pla-TYA KAZ-va PE-tuhr|“I will pay,” says Peter.
+Той вади монети от джоба си и ги разклаща.|TOY VA-dee mo-NE-tee ot DZHO-ba see ee gee ras-KLA-shta|He takes coins out of his pocket and shakes them.
+„Чуваш ли парите?“, пита той.|CHOO-vash lee pa-REE-te PEE-ta TOY|“Can you hear the money?” he asks.
+„Чувам ги“, отговаря кръчмарят.|CHOO-vam gee ot-go-VA-rya kruhch-MA-ryat|“I can hear it,” the innkeeper answers.
+„Добре. Селянинът помириса супата, а ти чу парите.“|dob-RE SE-lya-nee-nuht po-mee-REE-sa SOO-pa-ta a tee CHOO pa-REE-te|“Good. The villager smelled the soup, and you heard the money.”
+Всички се смеят, а Петър купува на селянина топла супа.|FSEECH-kee se SME-yat a PE-tuhr koo-POO-va na SE-lya-nee-na TOP-la SOO-pa|Everyone laughs, and Peter buys the villager some hot soup.
+`,
+  after: H('The word today') + P('[[хитър|KHEE-tuhr]] is not always a compliment: it is somewhere between clever and crafty. A friend who finds the shortest queue is **хитър**. So is a fox.'),
+  items: `
+хитър|KHEE-tuhr|clever, sly|w
+кръчма|KRUHCH-ma|tavern, pub|w
+огън|O-guhn|fire|w
+миризма|mee-reez-MA|smell|w
+ядосан|ya-DO-san|angry|w
+селянин|SE-lya-neen|villager|w
+Чуваш ли ме?|CHOO-vash lee me|Can you hear me?|inf
+Всички се смеят.|FSEECH-kee se SME-yat|Everyone is laughing.
+`,
+  gq: `
+Селянинът няма ___. (money)|SE-lya-nee-nuht NYA-ma pa-REE|The villager has no money.|пари|хляб,огън,супа|Пари = money. It is always plural.|cloze
+Чуваш ли ___? (me)|CHOO-vash lee me|Can you hear me?|ме|аз,ми,мен|After the verb, “me” is the short word ме.|form
+Петър купува топла ___. (soup)|PE-tuhr koo-POO-va TOP-la SOO-pa|Peter buys some hot soup.|супа|хляб,кафе,огън|Супа = soup. Топла shows that the noun is feminine.|cloze
+`,
+  bq: `
+Can you hear me?|Чуваш ли ме?|CHOO-vash lee me|Useful on a bad phone line.||аз
+The villager has no money.|Селянинът няма пари.|SE-lya-nee-nuht NYA-ma pa-REE|Няма = does not have.||не
+`
+});
+
+addLesson({
+  id: 'm20l3', mod: 20, level: 'A2', min: 9, ic: '🐕', title: 'The dog on the rock',
+  sum: 'What does the dog of the Madara Rider do at night?',
+  intro: P('You have met the horseman of Madara, and the dog that runs behind him. This story is invented, but the dog is real enough: it has been on that cliff since the 8th century.'),
+  read: `
+Кучето на Мадарския конник тича вече хиляда и триста години.|KOO-che-to na MA-dar-skee-ya KON-neek TEE-cha VE-che khee-LYA-da ee TREES-ta go-DEE-nee|The Madara Rider’s dog has been running for one thousand three hundred years.
+Една нощ то е много уморено.|ed-NA NOSHT TO e MNO-go oo-mo-RE-no|One night it is very tired.
+То скача от скалата и тръгва надолу по пътя.|TO SKA-cha ot ska-LA-ta ee TRUHG-va na-DO-loo po PUH-tya|It jumps off the rock and sets off down the road.
+В една градина среща друго куче.|v ed-NA gra-DEE-na SRE-shta DROO-go KOO-che|In a garden it meets another dog.
+„Откъде си?“, пита другото куче.|ot-kuh-DE see PEE-ta DROO-go-to KOO-che|“Where are you from?” asks the other dog.
+„От осми век. Гладно съм!“|ot OS-mee VEK GLAD-no suhm|“From the eighth century. I’m hungry!”
+Двете кучета вечерят заедно и си разказват истории до сутринта.|DVE-te KOO-che-ta ve-CHE-ryat ZA-ed-no ee see ras-KAZ-vat ees-TO-ree-ee do soot-reen-TA|The two dogs have dinner together and tell each other stories until morning.
+„Остани тук“, казва новият приятел.|o-sta-NEE TOOK KAZ-va NO-vee-yat pree-YA-tel|“Stay here,” says the new friend.
+„Не мога. Конникът ме чака.“|ne MO-ga KON-nee-kuht me CHA-ka|“I can’t. The horseman is waiting for me.”
+Когато слънцето изгрява, кучето пак е на скалата.|ko-GA-to SLUHN-tse-to eez-GRYA-va KOO-che-to PAK e na ska-LA-ta|When the sun rises, the dog is on the rock again.
+Погледни го внимателно: то се усмихва.|po-gled-NEE go vnee-MA-tel-no TO se oos-MEEKH-va|Look at it carefully: it is smiling.
+`,
+  after: H('The word today') + P('The word **куче** is neuter, even for a male dog, so it takes the **-о** form. The dog says [[Гладно съм|GLAD-no suhm]]. A woman says [[Гладна съм|GLAD-na suhm]] and a man says [[Гладен съм|GLA-den suhm]].'),
+  items: `
+тичам|TEE-cham|I run|w
+скачам|SKA-cham|I jump|w
+нощ|NOSHT|night|w
+градина|gra-DEE-na|garden|w
+внимателно|vnee-MA-tel-no|carefully|w
+усмихвам се|oos-MEEKH-vam se|I smile
+Гладна съм.|GLAD-na suhm|I’m hungry.|fem|A man says: Гладен съм.
+Остани тук.|o-sta-NEE TOOK|Stay here.|inf
+`,
+  gq: `
+Кучето е много ___. (tired)|KOO-che-to e MNO-go oo-mo-RE-no|The dog is very tired.|уморено|уморен,уморена,уморени|Куче is neuter: уморено.|form
+То ___ от скалата. (jumps)|TO SKA-cha ot ska-LA-ta|It jumps off the rock.|скача|скачам,скачаш,скачат|“It” uses the same form as “he”: скача.|form
+Конникът ме ___. (is waiting for)|KON-nee-kuht me CHA-ka|The horseman is waiting for me.|чака|пита,чува,губи|Чакам takes no extra word for “for”: чака ме.|cloze
+`,
+  bq: `
+The horseman is waiting for me.|Конникът ме чака.|KON-nee-kuht me CHA-ka|The short word ме goes before the verb here.||аз
+Stay here.|Остани тук.|o-sta-NEE TOOK|This is how you say it to one friend.|Тук остани.|там
+`
+});
+
+addLesson({
+  id: 'm20l4', mod: 20, level: 'B1', min: 12, ic: '✉️', title: 'The letter in the wall',
+  sum: 'An old house in Plovdiv has something to say.',
+  intro: P('This story is invented too, but it could have happened. In the 19th century new schools were opening all over Bulgaria, and young teachers often started with very little. Most of the verbs are in the past tense. Look for the endings **-ше** (was doing) and **-и**, **-а** or **-е** (did).'),
+  read: `
+Лили ремонтираше стара къща в Пловдив.|LEE-lee re-mon-TEE-ra-she STA-ra KUH-shta f PLOV-deef|Lili was repairing an old house in Plovdiv.
+Един ден тя намери в стената малка кутия.|e-DEEN DEN TYA na-ME-ree f ste-NA-ta MAL-ka koo-TEE-ya|One day she found a small box in the wall.
+В кутията имаше писмо на повече от сто години.|f koo-TEE-ya-ta EE-ma-she pees-MO na PO-ve-che ot STO go-DEE-nee|In the box there was a letter more than a hundred years old.
+Една учителка пишеше на брат си.|ed-NA oo-CHEE-tel-ka PEE-she-she na BRAT see|A teacher was writing to her brother.
+„Скъпи братко, нашето училище най-после отвори врати.|SKUH-pee BRAT-ko NA-she-to oo-CHEE-leesh-te nay-PO-sle ot-VO-ree vra-TEE|“Dear brother, our school has opened its doors at last.
+Децата нямат столове, но имат толкова много въпроси.|de-TSA-ta NYA-mat STO-lo-ve no EE-mat TOL-ko-va MNO-go vuhp-RO-see|The children have no chairs, but they have so many questions.
+Вчера едно момиче ме попита защо морето е солено.|FCHE-ra ed-NO mo-MEE-che me po-PEE-ta zash-TO mo-RE-to e so-LE-no|Yesterday a girl asked me why the sea is salty.
+Не знаех отговора и се засмяхме.“|ne ZNA-ekh OT-go-vo-ra ee se zas-MYAKH-me|I didn’t know the answer, and we laughed.”
+Лили прочете писмото два пъти.|LEE-lee pro-CHE-te pees-MO-to DVA PUH-tee|Lili read the letter twice.
+После взе лист и написа свое писмо.|PO-sle VZE LEEST ee na-PEE-sa SVO-e pees-MO|Then she took a sheet of paper and wrote a letter of her own.
+„Децата вече имат столове“, написа тя, „но въпросите са същите.“|de-TSA-ta VE-che EE-mat STO-lo-ve na-PEE-sa TYA no vuhp-RO-see-te sa SUH-shtee-te|“The children have chairs now,” she wrote, “but the questions are the same.”
+Тя сложи двете писма в кутията и я зазида.|TYA SLO-zhee DVE-te pees-MA f koo-TEE-ya-ta ee ya za-ZEE-da|She put the two letters in the box and walled it up.
+`,
+  after: H('The word today') + P('[[най-после|nay-PO-sle]] means at last. Say it when the food comes, when the train arrives, or when you finish a story in Bulgarian. [[Най-после!|nay-PO-sle]]'),
+  items: `
+кутия|koo-TEE-ya|box|w
+учителка|oo-CHEE-tel-ka|teacher (a woman)|w|A man: учител.
+отговор|OT-go-vor|answer|w
+намерих|na-ME-reekh|I found|w|From намирам, I find.
+солен|so-LEN|salty|w
+толкова|TOL-ko-va|so, so much|w
+Най-после!|nay-PO-sle|At last!
+Намерих го!|na-ME-reekh go|I found it!
+Не знаех.|ne ZNA-ekh|I didn’t know.
+`,
+  gq: `
+Тя ___ малка кутия. (found)|TYA na-ME-ree MAL-ka koo-TEE-ya|She found a small box.|намери|намерих,намериха,намираш|“She” in the past: намери.|form
+Децата нямат ___. (chairs)|de-TSA-ta NYA-mat STO-lo-ve|The children have no chairs.|столове|въпроси,прозорци,стени|Стол, plural столове.|cloze
+Морето е ___. (salty)|mo-RE-to e so-LE-no|The sea is salty.|солено|солен,солена,солени|Море is neuter: солено.|form
+`,
+  bq: `
+She wrote a letter.|Тя написа писмо.|TYA na-PEE-sa pees-MO|Написа = she wrote, and finished it.|Писмо написа тя.|пише
+The questions are the same.|Въпросите са същите.|vuhp-RO-see-te sa SUH-shtee-te|Същите = the same (ones).|Същите са въпросите.|въпрос
+`
+});
+
+/* ================= HISTORY QUIZ: chapter | question | right answer | wrong ;; wrong ;; wrong | why ================= */
+const HQUIZ = String(`
+m18l1|What were the three brothers doing when they found the Panagyurishte treasure?|Digging clay|Planting vines;;Building a church;;Looking for a lost horse|It was 8 December 1949. The treasure is all [[злато|ZLA-to]] (gold).
+m18l1|What were most of the vessels in the Panagyurishte treasure made for?|Drinking wine|Storing coins;;Burning oil;;Washing hands|The Thracians were famous for their [[вино|vee-NO]] (wine).
+m18l15|What was the badge on the coins of ancient Apollonia?|An anchor|A lion;;A horseman;;A rose|An anchor is a [[котва|KOT-va]]. The town lived from the sea.
+m18l15|What is ancient Mesambria called today?|Nessebar|Varna;;Sozopol;;Burgas|In Bulgarian it is [[Несебър|ne-SE-buhr]]. Sozopol was Apollonia.
+m18l16|Where is the town of Seuthes III today?|Under a reservoir|Under the centre of Sofia;;On an island;;Inside a cave|Archaeologists had six years to study it before the [[вода|vo-DA]] (water) rose.
+m18l16|What was buried in front of the tomb of Seuthes III?|A bronze head|A stone lion;;A golden ship;;A letter|[[глава|gla-VA]] means head. This one shows a man with a beard.
+m18l2|Which year is traditionally the beginning of the Bulgarian state?|681|864;;1185;;1878|In 681 Byzantium made peace with Khan Asparuh.
+m18l2|What was the first capital of Bulgaria?|Pliska|Preslav;;Tarnovo;;Sofia|The order was Pliska, Preslav, later Tarnovo, and now Sofia. A capital is a [[столица|STO-lee-tsa]].
+m18l3|Which animal lies under the horse of the Madara Rider?|A lion|A dragon;;A bear;;A wolf|A lion is a [[лъв|LUHF]]. The dog runs behind the horse.
+m18l3|What did Khan Krum do in 811?|He trapped and beat a Byzantine army|He became a Christian;;He moved the capital to Preslav;;He built the Rila Monastery|The emperor Nikephoros I was killed in the battle.
+m18l4|What did Prince Boris do in 864?|He accepted Christianity|He declared independence;;He invented an alphabet;;He crossed the Danube|His new name was Michael. Faith is [[вяра|VYA-ra]].
+m18l4|Whom did Boris ask a long list of questions about the new faith?|The pope|The king of France;;The sultan;;Khan Krum|The pope sent 106 answers. One of them allowed trousers.
+m18l5|Which alphabet did Cyril and Methodius make?|Glagolitic|Cyrillic;;Latin;;Greek|Cyrillic, [[кирилица|KEE-ree-lee-tsa]], came a little later and was named in honour of Cyril.
+m18l5|What does Bulgaria celebrate on 24 May?|The alphabet, education and culture|The liberation;;The harvest;;The new year|Schools march with music and flowers.
+m18l6|What is the age of Tsar Simeon called?|The golden age|The stone age;;The silent age;;The age of roses|In Bulgarian it is [[златен век|ZLA-ten VEK]].
+m18l6|Where does the word tsar come from?|The name Caesar|The word for sword;;A river;;The name Simeon|[[цар|TSAR]] is short, but it has come a long way from Rome.
+m18l7|Which emperor defeated Samuil’s army in 1014?|Basil II|Constantine IV;;Nikephoros I;;Alexander II|The battle was at Klyuch. Samuil died soon after.
+m18l7|Above which lake is Samuil’s fortress?|Lake Ohrid|Lake Geneva;;Lake Varna;;Lake Balaton|Ohrid is in today’s North Macedonia. A fortress is a [[крепост|KRE-post]].
+m18l8|Why did the uprising of 1185 begin?|New taxes|A lost ship;;A stolen horse;;A bad harvest|The emperor needed money for his wedding. Uprising is [[въстание|vuhs-TA-nee-e]].
+m18l8|What did Ivan Asen II win in 1230?|The battle of Klokotnitsa|A horse race;;The siege of Pleven;;The battle of Achelous|He had the [[победа|po-BE-da]] (victory) cut into a stone column in Tarnovo.
+m18l9|Which language gave Bulgarian the words чорап (sock) and килим (rug)?|Turkish|Russian;;Greek;;French|Hundreds of everyday words came in the same way.
+m18l9|What destroyed most of the Rila Monastery in 1833?|A fire|A flood;;An earthquake;;A war|A fire that destroys is a [[пожар|po-ZHAR]].
+m18l10|What did the monk Paisiy finish in 1762?|A history of the Bulgarians|A map of the world;;A cookbook;;A new alphabet|[[история|ees-TO-ree-ya]] means both history and story.
+m18l10|What opened in Gabrovo in 1835?|The first modern Bulgarian school|The first railway station;;The first bank;;The first theatre|A school is an [[училище|oo-CHEE-leesh-te]].
+m18l11|What kind of country did Vasil Levski want?|A republic with equal rights for all|A kingdom under Russia;;A part of Austria;;A country without towns|[[равен|RA-ven]] means equal.
+m18l11|What happens at noon on 2 June in Bulgaria?|Sirens sound and people stand still|Everyone jumps into a river;;Shops give away bread;;Schools begin|It is for Hristo Botev and all who died for [[свобода|svo-bo-DA]] (freedom).
+m18l17|What did the defenders of Shipka throw when they had no bullets left?|Stones|Snowballs;;Coins;;Bottles|A stone is a [[камък|KA-muhk]].
+m18l17|How long did the siege of Pleven last?|About five months|About five days;;About a year;;About ten years|It ended on 10 December 1877. A siege is an [[обсада|op-SA-da]].
+m18l12|Why is 3 March the national holiday?|A peace treaty was signed on that day in 1878|Sofia was founded;;Paisiy was born;;Bulgaria joined the EU|The treaty was signed at San Stefano.
+m18l12|What happened on 6 September 1885?|Two parts of Bulgaria united|Bulgaria got its first tsar;;The euro arrived;;Tarnovo fell|The principality joined with Eastern Rumelia. A part is a [[част|CHAST]].
+m18l13|What stopped the deportation trains from Bulgaria itself in 1943?|Protests by citizens, politicians and bishops|Heavy snow;;A strike on the railway;;An order from Berlin|About 48,000 people survived. More than 11,000 people from the occupied lands did not.
+m18l13|From which lands did Bulgarian forces deport more than 11,000 Jews in 1943?|Occupied parts of Greece and Yugoslavia|Turkey and Cyprus;;Romania and Hungary;;Austria and Italy|Nearly all of them were murdered at Treblinka. [[помня|POM-nya]] means I remember.
+m18l14|When did Bulgaria start using the euro?|1 January 2026|1 January 2007;;10 November 1989;;1 January 2000|2007 was the year it joined the EU. A coin is a [[монета|mo-NE-ta]].
+m18l14|Who is on Bulgaria’s 2 euro coin?|Paisiy|Khan Krum;;Vasil Levski;;Tsar Simeon|The 1 euro coin shows Saint John of Rila, and the cents show the Madara Rider.
+`).split('\n').map(s => s.trim()).filter(Boolean).map((s, i) => { const p = s.split('|').reduce((a, x) => { /* keep [[слово|sound]] together */ const l = a[a.length - 1]; if (l != null && l.lastIndexOf('[[') > l.lastIndexOf(']]')) a[a.length - 1] = l + '|' + x; else a.push(x); return a; }, []); return { id: 'hq' + i, ch: p[0], q: p[1], a: p[2], bad: p[3].split(';;'), why: p[4] }; });
+
 /* ================= UI ================= */
 const $ = (s, r) => (r || document).querySelector(s);
 const ui = {
@@ -6506,8 +7180,8 @@ const ui = {
   fcSet: { topic: 'all', dir: 'bg2en', filter: 'all' }, qSet: { topic: 'all', type: 'mixed', n: 10 }, bSet: { topic: 'all' }, q: '', wm: 'all'
 };
 const NAVS = [['home', '🏠', 'Home'], ['course', '📚', 'Course'], ['practice', '🎯', 'Practice'], ['review', '🔁', 'Review'], ['progress', '📊', 'Progress']];
-const NAVMAP = { lesson: 'course', module: 'course', alphabet: 'course', history: 'course', flash: 'practice', quiz: 'practice', build: 'practice', words: 'practice', daily: 'home', guide: 'progress', settings: 'progress' };
-const CATS = { vocab: 'Vocabulary', pron: 'Pronunciation', listen: 'Listening', gap: 'Fill the gap', grammar: 'Grammar forms', alphabet: 'Alphabet', build: 'Sentence builder' };
+const NAVMAP = { lesson: 'course', module: 'course', alphabet: 'course', history: 'course', travel: 'course', places: 'course', stories: 'course', flash: 'practice', quiz: 'practice', build: 'practice', words: 'practice', daily: 'home', guide: 'progress', settings: 'progress' };
+const CATS = { vocab: 'Vocabulary', pron: 'Pronunciation', listen: 'Listening', gap: 'Fill the gap', grammar: 'Grammar forms', alphabet: 'Alphabet', build: 'Sentence builder', history: 'Bulgarian history' };
 
 /* ---------- html helpers ---------- */
 const bgS = (t, c) => '<span class="bg ' + (c || '') + '" lang="bg">' + esc(fill(t)) + '</span>';
@@ -6593,7 +7267,7 @@ function topicOptions(sel, o) {
   let h = opt('all', need === 'bq' ? 'All topics' : 'All vocabulary');
   if (o.letters) h += opt('alpha', 'Alphabet (30 letters)');
   if (o.special) h += opt('learned', 'My revision list (words I’ve learned)') + opt('diff', 'Difficult words');
-  MODS.forEach(m => { const ls = lessonsOf(m.id).filter(has); if (!ls.length) return; h += '<optgroup label="' + esc(m.id === HMOD ? m.t : 'Module ' + m.id + ' · ' + m.t) + '">' + opt('m:' + m.id, m.id === HMOD ? 'All history chapters' : 'Whole module ' + m.id) + ls.map(l => opt('l:' + l.id, l.title)).join('') + '</optgroup>'; });
+  MODS.forEach(m => { const ls = lessonsOf(m.id).filter(has); if (!ls.length) return; h += '<optgroup label="' + esc(SIDE[m.id] ? m.t : 'Module ' + m.id + ' · ' + m.t) + '">' + opt('m:' + m.id, m.id === HMOD ? 'All history chapters' : SIDE[m.id] ? SIDE[m.id].all : 'Whole module ' + m.id) + ls.map(l => opt('l:' + l.id, l.title)).join('') + '</optgroup>'; });
   return h;
 }
 function topicItems(v) {
@@ -6639,9 +7313,10 @@ function histCard(withMoment) {
 }
 function viewHistory() {
   const hs = lessonsOf(HMOD), done = hs.filter(l => lessonDone(l.id)).length, nx = nextChapter();
-  let h = '<a class="crumb" href="#/course">‹ Course</a><div class="hero"><div class="band"></div><h1>Bulgaria through time</h1><p class="r-bg" style="margin-top:0">' + bgS('България през вековете') + sayB('България през вековете') + '</p><p class="mut">Fourteen short chapters, from Thracian gold to the euro in your pocket. Each has a story in English, a few very simple sentences in Bulgarian, and words you can use every day.</p>' +
+  let h = '<a class="crumb" href="#/course">‹ Course</a><div class="hero"><div class="band"></div><h1>Bulgaria through time</h1><p class="r-bg" style="margin-top:0">' + bgS('България през вековете') + sayB('България през вековете') + '</p><p class="mut">Seventeen short chapters, from Thracian gold to the euro in your pocket. Each has a story in English, a few very simple sentences in Bulgarian, and words you can use every day.</p>' +
     '<p class="mut small">Every sentence has sound and a respelling, so you don’t need to know the alphabet yet. Early chapters are the easiest. This journey is separate from the course and doesn’t change your level.</p>' +
-    (nx ? '<div class="btns"><a class="btn primary" href="#/lesson/' + nx.id + '">' + (done ? 'Continue with chapter ' + nx.no : 'Start with chapter 1') + '</a></div>' : '<p><b>You have read all ' + hs.length + ' chapters.</b> Your words are waiting in <a href="#/review">Review</a>.</p>') + '</div>';
+    (nx ? '<div class="btns"><a class="btn primary" href="#/lesson/' + nx.id + '">' + (done ? 'Continue with chapter ' + nx.no : 'Start with chapter 1') + '</a></div>' : '<p><b>You have read all ' + hs.length + ' chapters.</b> Your words are waiting in <a href="#/review">Review</a>.</p>') + '</div>' +
+    '<div class="card"><div class="trow" style="border:0;padding:0"><div><b>History quiz</b><span class="small mut">10 questions in English. Read a few chapters first, or just guess.</span></div><button class="btn sm" data-a="histQuiz">Start</button></div></div>';
   HERAS.forEach(e => {
     h += '<h2 class="h3">' + esc(e.t) + '</h2><ol class="tl" start="' + e.from + '">' + hs.filter(l => l.no >= e.from && l.no <= e.to).map(l => {
       const d = lessonDone(l.id), now = l === nx;
@@ -6649,6 +7324,37 @@ function viewHistory() {
     }).join('') + '</ol>';
   });
   return h;
+}
+/* ---------- travel ---------- */
+const lessonRow = l => '<a class="lrow ' + (lessonDone(l.id) ? 'done' : '') + '" href="#/lesson/' + l.id + '"><div class="no">' + (lessonDone(l.id) ? '✓' : l.no) + '</div><div class="lt"><b><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.title) + '</b><span class="small mut">' + esc(l.sum) + '</span><span class="small mut" style="display:block">' + esc(l.level) + ' · ' + l.min + ' min</span></div></a>';
+const linkRow = (href, ic, t, s) => '<a class="hlink" href="' + href + '"><span aria-hidden="true">' + ic + '</span><span><b>' + t + '</b>' + s + '</span><span aria-hidden="true">›</span></a>';
+const placeDone = p => lessonDone(PKEY + p.id);
+function sideLinks() {
+  return linkRow('#/places', '🗺️', 'Places to visit', PLACES.length + ' historic sites, each with its story and a few phrases') + linkRow('#/travel', '🧳', 'Travel phrases', 'Trains, hotels, restaurants, wineries and museums') + linkRow('#/stories', '📚', 'Short stories', 'Four little stories to read, from very easy to a bit harder');
+}
+function viewStories() {
+  return '<a class="crumb" href="#/course">‹ Course</a><h1><span aria-hidden="true">📚</span> Short stories</h1><p class="mut">Four little stories, from very easy to a bit harder. Every line has sound and a respelling, and the English stays hidden until you ask for it. They don’t change your level.</p>' + lessonsOf(20).map(lessonRow).join('');
+}
+function viewTravel() {
+  return '<a class="crumb" href="#/course">‹ Course</a><h1><span aria-hidden="true">🧳</span> Travel phrases</h1><p class="mut">Short sets for travelling in Bulgaria. Each has new phrases, useful ones from the course, and a quick practice. They work offline and don’t change your level.</p>' +
+    lessonsOf(19).map(lessonRow).join('') + linkRow('#/places', '🗺️', 'Places to visit', 'What to see, and what to say when you get there');
+}
+const beenBtn = (p, cls) => '<button class="' + cls + '" data-a="been" data-id="' + p.id + '" aria-pressed="' + placeDone(p) + '"' + (cls === 'been' ? ' aria-label="Been there: ' + esc(p.t) + '"' : '') + '><span aria-hidden="true">' + (placeDone(p) ? '✓' : '○') + '</span>' + (cls === 'been' ? '<span aria-hidden="true">Been</span>' : ' Been there') + '</button>';
+function viewPlaces(id) {
+  const i = PLACES.findIndex(p => p.id === id), p = PLACES[i];
+  if (!p) {
+    const n = PLACES.filter(placeDone).length;
+    return '<a class="crumb" href="#/course">‹ Course</a><h1><span aria-hidden="true">🗺️</span> Places to visit</h1><p class="mut">' + PLACES.length + ' places where Bulgarian history happened. Each one links to its chapter and has a few phrases to use on the spot.' + (n ? ' <b>You have been to ' + n + '.</b>' : ' Tick the ones you have seen.') + '</p>' +
+      linkRow('#/travel', '🧳', 'Travel phrases', 'Trains, hotels, restaurants, wineries and museums') +
+      PREGS.map((r, k) => '<h2 class="h3">' + r + '</h2>' + PLACES.filter(x => x.reg === k).map(x => '<div class="prow"><a class="lrow" href="#/places/' + x.id + '"><span class="pi" aria-hidden="true">' + x.ic + '</span><span class="lt"><b>' + esc(x.t) + '</b><span class="small mut">' + esc(x.sum) + '</span></span></a>' + beenBtn(x, 'been') + '</div>').join('')).join('') +
+      '<p class="small mut">Opening times change with the season, so check them before you go.</p>';
+  }
+  const a = PLACES[i - 1], b = PLACES[i + 1];
+  return '<a class="crumb" href="#/places">‹ Places to visit</a><p class="eyebrow">' + esc(p.hd) + '</p><h1><span aria-hidden="true">' + p.ic + '</span> ' + esc(p.t) + '</h1><div class="r-bg">' + bgS(p.bg) + sayB(p.bg) + '</div><div class="r-pr">' + esc(p.pr) + '</div><div class="btns">' + beenBtn(p, 'btn') + '</div>' +
+    '<div class="card hist"><div class="band"></div><h2>Why it matters</h2>' + p.why + '</div>' +
+    p.chs.map(l => linkRow('#/lesson/' + l.id, '📜', esc(l.title), 'History chapter ' + l.no + ' · ' + esc(l.hd))).join('') +
+    '<div class="card rowsx"><h2>What to say here</h2><p class="mut small" style="margin-top:0">🔊 plays the Bulgarian · ⚑ adds a phrase to your difficult list</p>' + p.items.map(itemRow).join('') + '<div class="btns"><button class="btn" data-a="placeQuiz" data-id="' + p.id + '">Practise these</button><a class="btn ghost" href="#/travel">More travel phrases</a></div></div>' +
+    '<div class="grid2">' + (a ? '<a class="btn block" href="#/places/' + a.id + '">‹ ' + esc(a.t) + '</a>' : '<span></span>') + (b ? '<a class="btn block" href="#/places/' + b.id + '">' + esc(b.t) + ' ›</a>' : '') + '</div>';
 }
 /* sentence-by-sentence reading text; the English stays hidden until asked for */
 function readHtml(l) {
@@ -6662,7 +7368,7 @@ function viewHome() {
   const due = dueIds().length, nl = nextLesson(), st = curStreak(), nm = S.names;
   const dn = S.daily.n + 1, doneToday = !!S.daily.done[dkey()];
   const words = Object.keys(S.srs).filter(id => getItem(id)).length;
-  const fresh = !words && !Object.keys(S.lessons).some(lessonDone) && !S.xp;
+  const fresh = !words && !LESSONS.some(l => lessonDone(l.id)) && !S.xp;
   const lvNow = LEVELS.filter(l => levelProgress(l.id).pct < 100)[0] || LEVELS[LEVELS.length - 1], lp = levelProgress(lvNow.id);
   let h = '<h1 class="sr-only">Bulgarian Handbook: home</h1>';
   if (!storageOK) h += '<div class="banner">⚠️ This view can’t keep progress between visits (private mode or a restricted viewer). Open the app in Safari or Chrome, or save a backup file from <a href="#/progress">Progress</a> so you can pick up where you left off.</div>';
@@ -6677,7 +7383,7 @@ function viewHome() {
   h += '<div class="card today"><h2>Today</h2><div class="trow"><div><b>Daily challenge' + (doneToday ? ' ✓' : '') + '</b><span class="small mut">' + (doneToday ? 'Done for today. Well done!' : 'Day ' + dn + ' · 10 to 15 minutes · 5 words, 2 expressions and a short exercise') + '</span></div><button class="btn sm" data-a="startDaily">' + (doneToday ? 'Do a bonus' : 'Start day ' + dn) + '</button></div>' +
     (due ? '<div class="trow"><div><b>Review</b><span class="small mut">' + due + ' word' + (due > 1 ? 's' : '') + ' ready to review</span></div><button class="btn sm rose" data-a="revfc">Review ' + Math.min(due, 15) + '</button></div>' : '') + '</div>';
   h += histCard(true);
-  h += '<div class="grid3"><a class="tile" href="#/alphabet"><i aria-hidden="true">🔤</i><b>Alphabet</b><span>30 letters</span></a><a class="tile" href="#/words"><i aria-hidden="true">📖</i><b>Phrases</b><span>search words</span></a><a class="tile" href="#/guide"><i aria-hidden="true">🧭</i><b>Guide</b><span>help & setup</span></a></div>';
+  h += '<div class="grid2"><a class="tile" href="#/alphabet"><i aria-hidden="true">🔤</i><b>Alphabet</b><span>30 letters</span></a><a class="tile" href="#/words"><i aria-hidden="true">📖</i><b>Phrases</b><span>search words</span></a><a class="tile" href="#/places"><i aria-hidden="true">🗺️</i><b>Places to visit</b><span>and travel phrases</span></a><a class="tile" href="#/guide"><i aria-hidden="true">🧭</i><b>Guide</b><span>help & setup</span></a></div>';
   h += '<a class="card tap" href="#/progress"><div class="lvl" style="padding:0"><div style="flex:1"><span class="small mut">Your level now</span><br><b>' + esc(lvNow.name) + '</b>' + bar(lp.pct) + '<div class="small mut">' + lvNow.can.join(' · ') + '</div></div><div class="small mut">' + lp.pct + '%</div></div><span class="more">See all levels ›</span></a>';
   return h;
 }
@@ -6686,14 +7392,14 @@ const COURSE_GROUPS = [['Foundations · Beginner 0 – A2', [1, 2, 3, 4, 5, 6, 7
 function courseCard(m) { const p = modProgress(m.id); return '<a class="mcard" href="#/module/' + m.id + '"><div class="mi">' + m.ic + '</div><div class="mt"><b>' + esc(m.t) + '</b><span class="small mut">' + esc(m.s) + '</span><div style="margin-top:4px">' + lvChip(m.lv) + '<span class="small mut" style="margin-left:8px">' + p.done + '/' + p.total + ' lessons</span></div></div>' + ring(p.pct) + '</a>'; }
 function viewCourse() {
   const lc = LV_ORDER.filter(x => x !== 'B0');
-  return '<h1>Course</h1><p class="mut">' + MODS.filter(m => m.id !== HMOD).length + ' modules, from the alphabet to C2-level reading and nuance. Work in order, or jump to what you need.</p>' +
-    '<div class="card"><h2>🏅 Check your level</h2><p class="mut small" style="margin-top:0">A 15-question check for each level. Score 70% to pass. Use it to find where to start, or to see how far you’ve come.</p><div class="btns">' + lc.map(l => '<button class="btn sm' + (S.lt[l] && S.lt[l].pass ? ' primary' : '') + '" data-a="levelCheck" data-lv="' + l + '">' + l + (S.lt[l] ? ' · ' + S.lt[l].pct + '%' + (S.lt[l].pass ? ' ✓' : '') : '') + '</button>').join('') + '</div></div>' + histCard(false) +
+  return '<h1>Course</h1><p class="mut">' + MODS.filter(m => !SIDE[m.id]).length + ' modules, from the alphabet to C2-level reading and nuance. Work in order, or jump to what you need.</p>' +
+    '<div class="card"><h2>🏅 Check your level</h2><p class="mut small" style="margin-top:0">A 15-question check for each level. Score 70% to pass. Use it to find where to start, or to see how far you’ve come.</p><div class="btns">' + lc.map(l => '<button class="btn sm' + (S.lt[l] && S.lt[l].pass ? ' primary' : '') + '" data-a="levelCheck" data-lv="' + l + '">' + l + (S.lt[l] ? ' · ' + S.lt[l].pct + '%' + (S.lt[l].pass ? ' ✓' : '') : '') + '</button>').join('') + '</div></div>' + histCard(false) + sideLinks() +
     COURSE_GROUPS.map(g => '<h3>' + esc(g[0]) + '</h3>' + g[1].map(id => MODS.filter(m => m.id === id)[0]).filter(Boolean).map(courseCard).join('')).join('');
 }
 
 function viewModule(id) {
   const m = MODS.filter(x => x.id === +id)[0]; if (!m) return viewCourse();
-  if (m.id === HMOD) return viewHistory();
+  if (SIDE[m.id]) return VIEWS[SIDE[m.id].h.slice(2)]();
   const ls = lessonsOf(m.id), p = modProgress(m.id);
   return '<a class="crumb" href="#/course">‹ Course</a><div style="display:flex;gap:14px;align-items:center"><div style="font-size:2.2rem">' + m.ic + '</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><h1 style="margin:0">' + esc(m.t) + '</h1>' + lvChip(m.lv) + '</div>' + ring(p.pct, 56) + '</div>' +
     '<div class="card"><b>By the end you can:</b><ul>' + m.out.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul></div>' +
@@ -6717,8 +7423,8 @@ function dialogueHtml(l) {
 
 function viewLesson(id) {
   const l = LBY[id]; if (!l) return viewCourse();
-  const prev = neighbour(l, -1), next = neighbour(l, 1), hist = !isCore(l), done = lessonDone(l.id), m = MODS.filter(x => x.id === l.mod)[0];
-  let h = '<a class="crumb" href="' + (hist ? '#/history' : '#/module/' + l.mod) + '">‹ ' + esc(m.t) + '</a>' + (hist ? '<p class="eyebrow">Chapter ' + l.no + ' · ' + esc(l.hd) + '</p>' : '') + '<h1><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.title) + '</h1><div>' + lvChip(l.level) + '<span class="chip" style="background:var(--paper);color:var(--slate)">' + l.min + ' min</span>' + (done ? '<span class="chip done">Completed</span>' : '') + '</div>';
+  const prev = neighbour(l, -1), next = neighbour(l, 1), hist = l.mod === HMOD, side = SIDE[l.mod], done = lessonDone(l.id), m = MODS.filter(x => x.id === l.mod)[0];
+  let h = '<a class="crumb" href="' + (side ? side.h : '#/module/' + l.mod) + '">‹ ' + esc(m.t) + '</a>' + (hist ? '<p class="eyebrow">Chapter ' + l.no + ' · ' + esc(l.hd) + '</p>' : '') + '<h1><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.title) + '</h1><div>' + lvChip(l.level) + '<span class="chip" style="background:var(--paper);color:var(--slate)">' + l.min + ' min</span>' + (done ? '<span class="chip done">Completed</span>' : '') + '</div>';
   h += '<div class="card' + (hist ? ' hist' : '') + '">' + (hist ? '<div class="band"></div>' : '') + (l.intro || '') + '</div>';
   if (HLINKS[l.id]) h += '<a class="hlink" href="#/lesson/' + HLINKS[l.id][0] + '"><span aria-hidden="true">📜</span><span><b>The history behind it</b>' + esc(HLINKS[l.id][1]) + '</span><span aria-hidden="true">›</span></a>';
   if (l.read) h += readHtml(l);
@@ -6726,10 +7432,12 @@ function viewLesson(id) {
   else if (l.letters) h += '<div class="card"><h2>Today’s letters</h2><p class="mut small" style="margin-top:0">Tap each letter, then say it out loud.</p>' + letterTiles(lettersOf(l.letters)) + '</div>';
   if (l.dlg) h += dialogueHtml(l);
   if (l.items.length) h += '<div class="card rowsx"><h2>' + (l.dlg ? 'Key phrases' : (l.mod === 1 ? 'Words to read' : 'Words and phrases')) + '</h2><p class="mut small" style="margin-top:0">🔊 plays the Bulgarian · ⚑ adds a word to your difficult list</p>' + l.items.map(itemRow).join('') + '</div>';
+  if (l.refs) h += '<div class="card rowsx"><h2>More phrases for this</h2><p class="mut small" style="margin-top:0">These come from lessons in the course.</p>' + l.refs.split(' ').map(id => ITEMS[id]).filter(Boolean).map(itemRow).join('') + '</div>';
   if (l.after) h += '<div class="card">' + l.after + '</div>';
+  if (hist) { const ps = PLACES.filter(p => p.chs.indexOf(l) >= 0); if (ps.length) h += '<div class="card"><h2>Places to visit</h2><div class="btns">' + ps.map(p => '<a class="btn sm" href="#/places/' + p.id + '"><span aria-hidden="true">' + p.ic + '</span>' + esc(p.t) + '</a>').join('') + '</div></div>'; }
   h += '<div class="card"><h2>Practice</h2><p class="mut" style="margin-top:0">A short mixed practice with questions from this lesson plus a few older words. Score 70% or more to complete the lesson.</p><div class="btns"><button class="btn primary" data-a="startLessonPractice" data-l="' + l.id + '">Start practice</button>' +
     (l.bq.length ? '<button class="btn" data-a="lessonBuild" data-l="' + l.id + '">Build sentences</button>' : '') + '<button class="btn ' + (done ? 'ghost' : '') + '" data-a="toggleDone" data-l="' + l.id + '">' + (done ? '✓ Completed (tap to undo)' : 'Mark as complete') + '</button></div></div>';
-  h += '<div class="grid2">' + (prev ? '<a class="btn block" href="#/lesson/' + prev.id + '">‹ Previous</a>' : '<span></span>') + (next ? '<a class="btn block' + (done ? ' primary' : '') + '" href="#/lesson/' + next.id + '">Next ›</a>' : hist ? '<a class="btn block" href="#/history">Timeline ›</a>' : '') + '</div>';
+  h += '<div class="grid2">' + (prev ? '<a class="btn block" href="#/lesson/' + prev.id + '">‹ Previous</a>' : '<span></span>') + (next ? '<a class="btn block' + (done ? ' primary' : '') + '" href="#/lesson/' + next.id + '">Next ›</a>' : side ? '<a class="btn block" href="' + side.h + '">' + side.all + ' ›</a>' : '') + '</div>';
   return h;
 }
 
@@ -6791,9 +7499,9 @@ function resultHtml(s) {
   const msg = pct >= 90 ? 'Excellent!' : pct >= 70 ? 'Well done!' : pct >= 50 ? 'Good effort. Another go will help.' : 'Keep going. Every miss is a lesson.';
   let h = '<h1 class="sr-only">' + esc(s.title || 'Quiz') + ': results</h1><div class="card center"><div class="celebrate">' + (pct >= 70 ? '🎉' : '💪') + '</div><div class="score">' + s.score + '/' + n + '</div><h2 style="margin-top:6px">' + msg + '</h2>' + bar(pct) +
     (s.lesson ? '<p style="margin-top:12px">' + (s.completed ? '✅ <b>Lesson complete!</b> It’s now in your revision list.' : lessonDone(s.lesson) ? 'This lesson is already complete.' : 'Score 70% or more to complete this lesson.') + '</p>' : '') + (s.lc ? '<p style="margin-top:12px">' + s.lcMsg + '</p>' : '') + '</div>';
-  if (s.miss.length) h += '<div class="card"><h2>To revisit</h2>' + s.miss.map(q => { const r = q.reveal; return r ? '<div class="wcard"><div class="r-bg">' + bgS(r.bg) + sayB(r.bg) + '</div>' + (r.pr ? '<div class="prw">' + prT(r.pr) + '</div>' : '') + '<div>' + esc(fill(r.en)) + '</div></div>' : ''; }).join('') + '</div>';
-  const ls = s.lesson && lessonDone(s.lesson) ? LBY[s.lesson] : null, nx = ls && neighbour(ls, 1), nh = nx ? '#/lesson/' + nx.id : ls && !isCore(ls) ? '#/history' : '';
-  h += '<div class="btns">' + (nh ? '<a class="btn primary" href="' + nh + '" data-a="endq">' + (!nx ? 'See the timeline' : isCore(nx) ? 'Next lesson' : 'Next chapter') + '</a>' : '') + '<button class="btn' + (nh ? '' : ' primary') + '" data-a="retry">Try again</button><a class="btn" href="' + (s.ret || '#/practice') + '" data-a="endq">' + (s.lesson ? 'Back to lesson' : 'Done') + '</a></div>';
+  if (s.miss.length) h += '<div class="card"><h2>To revisit</h2>' + s.miss.map(q => { const r = q.reveal; return q.chap ? '<div class="wcard"><b>' + esc(q.big) + '</b><div>' + esc(q.opts.filter(x => x.ok)[0].t) + '</div><a class="small" href="#/lesson/' + q.chap + '">Read “' + esc(LBY[q.chap].title) + '”</a></div>' : r ? '<div class="wcard"><div class="r-bg">' + bgS(r.bg) + sayB(r.bg) + '</div>' + (r.pr ? '<div class="prw">' + prT(r.pr) + '</div>' : '') + '<div>' + esc(fill(r.en)) + '</div></div>' : ''; }).join('') + '</div>';
+  const ls = s.lesson && lessonDone(s.lesson) ? LBY[s.lesson] : null, nx = ls && neighbour(ls, 1), nh = nx ? '#/lesson/' + nx.id : ls && !isCore(ls) ? SIDE[ls.mod].h : '';
+  h += '<div class="btns">' + (nh ? '<a class="btn primary" href="' + nh + '" data-a="endq">' + (!nx ? SIDE[ls.mod].all : isCore(nx) ? 'Next lesson' : SIDE[nx.mod].next) + '</a>' : '') + '<button class="btn' + (nh ? '' : ' primary') + '" data-a="retry">Try again</button><a class="btn" href="' + (s.ret || '#/practice') + '" data-a="endq">' + (s.lesson ? 'Back to lesson' : 'Done') + '</a></div>';
   return h;
 }
 function viewQuiz() {
@@ -6891,7 +7599,7 @@ function viewProgress() {
   const keys = Object.keys(S.srs).filter(id => getItem(id)), core = LESSONS.filter(isCore), done = core.filter(l => lessonDone(l.id)).length, q = S.quiz;
   const acc = q.n ? Math.round(100 * q.ok / q.n) : 0, hist = q.hist.slice(-12);
   let h = '<h1><span aria-hidden="true">📊</span> Progress</h1><div class="stats"><div class="stat"><b>' + done + '/' + core.length + '</b><span>lessons</span></div><div class="stat"><b>' + keys.length + '</b><span>words learned</span></div><div class="stat"><b>' + (curStreak() ? '🔥 ' + curStreak() : '—') + '</b><span>streak (best ' + S.act.best + ')</span></div><div class="stat"><b>' + S.xp + '</b><span>XP</span></div></div>';
-  h += '<div class="card"><h2>Course</h2>' + MODS.map(m => { const p = modProgress(m.id); return '<a class="lvl" href="' + (m.id === HMOD ? '#/history' : '#/module/' + m.id) + '" style="color:inherit"><div style="width:30px;font-size:1.3rem">' + m.ic + '</div><div style="flex:1"><b>' + esc(m.t) + '</b>' + bar(p.pct) + '</div><div class="small mut">' + p.done + '/' + p.total + '</div></a>'; }).join('') + '</div>';
+  h += '<div class="card"><h2>Course</h2>' + MODS.map(m => { const p = modProgress(m.id); return '<a class="lvl" href="' + (SIDE[m.id] ? SIDE[m.id].h : '#/module/' + m.id) + '" style="color:inherit"><div style="width:30px;font-size:1.3rem">' + m.ic + '</div><div style="flex:1"><b>' + esc(m.t) + '</b>' + bar(p.pct) + '</div><div class="small mut">' + p.done + '/' + p.total + '</div></a>'; }).join('') + '</div>';
   h += '<div class="card"><h2>Levels</h2>' + LEVELS.map(l => { const p = levelProgress(l.id); return '<div class="lvl"><div style="flex:1"><b>' + esc(l.name) + '</b>' + bar(p.pct) + '<div class="small mut">' + l.can.join(' · ') + '</div></div><div class="small mut">' + p.pct + '%</div></div>'; }).join('') + '<p class="small mut">Honest note: finishing lessons doesn’t make anyone fluent. This course builds a solid base. Speaking with real people is what turns it into fluency.</p></div>';
   h += '<div class="card"><h2>🏅 Level checks</h2><p class="mut small" style="margin-top:0">Take a 15-question check for any level from the <a href="#/course">Course</a> page. Pass mark: 70%.</p>' + LV_ORDER.filter(x => x !== 'B0').map(l => '<div class="lvl" style="padding:6px 0"><div style="flex:1"><b>' + l + '</b>' + bar(S.lt[l] ? S.lt[l].pct : 0, S.lt[l] && S.lt[l].pass ? '' : 'gold') + '</div><div class="small mut">' + (S.lt[l] ? S.lt[l].pct + '%' + (S.lt[l].pass ? ' ✓' : '') : 'not taken') + '</div></div>').join('') + '</div>';
   h += '<div class="card"><h2>Quiz scores</h2><p class="mut" style="margin-top:0">' + (q.n ? q.ok + ' of ' + q.n + ' answers correct (' + acc + '%)' : 'No answers yet.') + '</p>' +
@@ -6912,7 +7620,7 @@ function viewGuide(sec) {
   const D = (id, t, body) => '<details id="g-' + id + '"' + (sec === id ? ' open' : '') + '><summary>' + t + '</summary><div>' + body + '</div></details>';
   const key = LBY.m1l1.intro.slice(LBY.m1l1.intro.indexOf('<div class="tblw">'), LBY.m1l1.intro.indexOf('</table></div>') + 14);
   let h = '<h1><span aria-hidden="true">🧭</span> Guide</h1>';
-  h += D('start', 'Start here', '<ol><li>Do <b>Module 1</b> (the alphabet) one lesson per sitting, about ten minutes.</li><li>Then the <b>daily challenge</b> on Home: 10–15 minutes.</li><li>Open <b>Review</b> whenever it shows words due.</li><li>For a change, read a chapter of <a href="#/history">Bulgaria through time</a>. You can start it on day one.</li><li>Say everything out loud. Use 🔊 and copy the rhythm.</li></ol><p class="mut">Don’t rush: ten minutes every day beats an hour once a week.</p>');
+  h += D('start', 'Start here', '<ol><li>Do <b>Module 1</b> (the alphabet) one lesson per sitting, about ten minutes.</li><li>Then the <b>daily challenge</b> on Home: 10–15 minutes.</li><li>Open <b>Review</b> whenever it shows words due.</li><li>For a change, read a chapter of <a href="#/history">Bulgaria through time</a>. You can start it on day one. Or try a <a href="#/stories">short story</a>.</li><li>Say everything out loud. Use 🔊 and copy the rhythm.</li></ol><p class="mut">Don’t rush: ten minutes every day beats an hour once a week.</p>');
   h += D('mac', 'Open it on a Mac', '<ol><li>Save the file <b>Bulgarian-Handbook.html</b> somewhere permanent, like your Documents folder.</li><li><b>Double-click</b> it. It opens in your default browser (Safari or Chrome both work).</li><li>Press <b>⌘D</b> to bookmark it so it’s one click away.</li><li>Use the <b>same browser every time</b>: each browser keeps its own progress.</li><li>It works <b>offline</b>. No internet or installation needed.</li></ol><p class="mut small">If the file opens as plain text, right-click it → Open With → Safari.</p>');
   h += D('iphone', 'Open it on an iPhone', '<div class="box warn"><span class="bi">⚠️</span><div><b>Don’t open it from WhatsApp, Messages, Mail or the Files preview.</b> Those open a preview where the buttons can’t work. Use one of the two ways below.</div></div>' +
     '<p><b>Best: a web link saved to the Home Screen</b></p><ol><li>Open <b>https://bulgarian-handbook.netlify.app/</b> (or the link someone sent you).</li><li>Tap the link. If it opens inside WhatsApp, tap the Safari (compass) icon to open it in <b>Safari</b>.</li><li>In Safari tap <b>Share</b> → <b>Add to Home Screen</b>. <b>Do this before you start learning</b>, and always open the app from that icon: the icon keeps its own progress.</li></ol>' +
@@ -6949,7 +7657,7 @@ function wordsList() {
 }
 function viewWords() {
   return '<a class="crumb" href="#/practice">‹ Practice</a><h1><span aria-hidden="true">📖</span> Phrasebook</h1><div class="card"><input type="text" id="q" aria-label="Search the phrasebook" placeholder="Search Bulgarian, sound or English" value="' + esc(ui.q) + '" autocomplete="off" autocapitalize="off"><label for="wm">Module</label><select id="wm" data-ch="wm"><option value="all">All modules</option>' +
-    MODS.map(m => '<option value="' + m.id + '"' + (ui.wm === String(m.id) ? ' selected' : '') + '>' + (m.id === HMOD ? '' : m.id + ' · ') + esc(m.t) + '</option>').join('') + '</select></div><div id="pcount" class="sr-only" role="status" aria-live="polite"></div><div class="card rowsx" id="plist">' + wordsList() + '</div>';
+    MODS.map(m => '<option value="' + m.id + '"' + (ui.wm === String(m.id) ? ' selected' : '') + '>' + (SIDE[m.id] ? '' : m.id + ' · ') + esc(m.t) + '</option>').join('') + '</select></div><div id="pcount" class="sr-only" role="status" aria-live="polite"></div><div class="card rowsx" id="plist">' + wordsList() + '</div>';
 }
 
 function sheetHtml() {
@@ -7031,6 +7739,23 @@ const ACT = {
     if (lessonDone(id)) { S.lessons[id].done = false; save(); toast('Lesson marked as not completed'); }
     else { completeLesson(id); toast('Lesson complete! +15 XP 🎉'); }
     render();
+  },
+  been(el) {
+    const p = PLACES.filter(x => x.id === el.dataset.id)[0], k = PKEY + p.id;
+    if (lessonDone(k)) { delete S.lessons[k]; toast('Removed from the places you have seen'); } else { S.lessons[k] = { done: true, at: Date.now(), score: null }; toast('You have been to ' + p.t); }
+    save(); render();
+  },
+  /* questions from the chapters the learner has read, once those give enough of them */
+  histQuiz() {
+    const run = () => {
+      const read = HQUIZ.filter(x => lessonDone(x.ch)), pool = read.length >= 10 ? read : HQUIZ;
+      startSess(pick(pool, 10).map(x => ({ kind: 'hist', cat: 'history', label: 'Bulgarian history', big: x.q, chap: x.ch, opts: shuffle([{ t: x.a, ok: true }].concat(x.bad.map(t => ({ t: t, ok: false })))), explain: x.why })), { route: 'quiz', title: 'History quiz', ret: '#/history', retry: run });
+      go('#/quiz'); scrollTop();
+    }; run();
+  },
+  placeQuiz(el) {
+    const p = PLACES.filter(x => x.id === el.dataset.id)[0];
+    const run = () => { startSess(buildQuiz({ items: p.items, n: p.items.length, type: 'mixed', review: false }), { route: 'quiz', title: 'Practice: ' + p.t, ret: '#/places/' + p.id, retry: run }); go('#/quiz'); autoplay(); scrollTop(); }; run();
   },
   startLessonPractice(el) { startLessonPractice(LBY[el.dataset.l]); },
   lessonBuild(el) { const l = LBY[el.dataset.l]; ui.bSet.topic = 'l:' + l.id; ACT.startBuild(); },
@@ -7219,7 +7944,7 @@ function renderNav() {
   $('#tabs').innerHTML = '<div class="brand"><span aria-hidden="true">🌹</span> <span lang="bg">Български</span></div>' + NAVS.map(n => '<a href="#/' + (n[0] === 'home' ? '' : n[0]) + '" class="' + (cur === n[0] ? 'on' : '') + '"' + (cur === n[0] && ui.route.v !== 'guide' && ui.route.v !== 'settings' ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + n[1] + '</i>' + n[2] + (n[0] === 'review' && due ? '<b>' + Math.min(due, 99) + '<span class="sr-only"> due</span></b>' : '') + '</a>').join('') +
     '<a class="xtra" href="#/guide"' + (ui.route.v === 'guide' ? ' aria-current="page"' : '') + '><i aria-hidden="true">🧭</i>Guide</a><a class="xtra" href="#/settings"' + (ui.route.v === 'settings' ? ' aria-current="page"' : '') + '><i aria-hidden="true">⚙️</i>Settings</a>';
 }
-const VIEWS = { home: viewHome, course: viewCourse, history: viewHistory, module: viewModule, lesson: viewLesson, alphabet: viewAlphabet, practice: viewPractice, flash: viewFlash, quiz: viewQuiz, build: viewBuild, review: viewReview, daily: viewDaily, progress: viewProgress, guide: viewGuide, settings: viewSettings, words: viewWords };
+const VIEWS = { home: viewHome, course: viewCourse, history: viewHistory, travel: viewTravel, places: viewPlaces, stories: viewStories, module: viewModule, lesson: viewLesson, alphabet: viewAlphabet, practice: viewPractice, flash: viewFlash, quiz: viewQuiz, build: viewBuild, review: viewReview, daily: viewDaily, progress: viewProgress, guide: viewGuide, settings: viewSettings, words: viewWords };
 function render() {
   const r = ui.route; let h;
   try { h = (VIEWS[r.v] || viewHome)(r.a, r.b); }
