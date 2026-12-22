@@ -15,6 +15,7 @@ pronunciation in a simple English respelling (for example *dob-RE dosh-LA*).
 ## Features
 
 - **Course path:** 17 modules and 165 lessons, from the alphabet to C2, including 10 dialogues
+- **Bulgaria through time:** 14 short history chapters with a timeline, simple Bulgarian texts and everyday words. It is separate from the course and does not change level progress
 - **Alphabet trainer:** all 30 letters with sounds and example words, plus a letter quiz
 - **Practice:** quizzes, flashcards and a sentence builder
 - **Spaced-repetition review:** words come back just before you would forget them
@@ -72,6 +73,8 @@ the app now only clears it, because other sites opened in the same tab can read 
 **Changing a lesson's Bulgarian text** gives that item a new id (ids are a hash of the Bulgarian). Before committing,
 compare the old and new file and add every removed id to `ID_MOVES` in `index.html` so learners keep their review history.
 Changes to the respelling, English, tags or notes keep the id.
+
+Module 18 (history) is kept out of levels, level checks, the daily word list and "course complete" by `isCore()`. Use `isCore()` in any new count.
 
 **Icons:** edit `icons/icon.svg`, then run `node tools/make-icons.cjs <path to sharp>` (see the comment at the top of the
 script). **Offline cache:** `sw.js` needs a new `VERSION` date only when `sw.js` itself changes.
